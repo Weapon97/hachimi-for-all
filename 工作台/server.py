@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import io
 import json
 import logging
 import mimetypes
@@ -16,11 +17,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
+import numpy as np
+import prepare
+import soundfile as sf
 import studio
 
 logger = logging.getLogger(__name__)
 WEB = Path(__file__).with_name("web")
-INDEX = studio.ROOT / "音源库" / "音源索引" / "ha ji mi.csv"
 EXPORTS = {
     "mp3": "改唱.mp3",
     "mix": "混音.wav",
@@ -33,8 +36,8 @@ EXPORTS = {
 @lru_cache(maxsize=1)
 def samples():
     labels = {}
-    if INDEX.exists():
-        with INDEX.open(encoding="utf-8-sig") as f:
+    if prepare.INDEX.exists():
+        with prepare.INDEX.open(encoding="utf-8-sig") as f:
             labels = {row["采样"]: row for row in csv.DictReader(f)}
     result = {}
     for p in sorted(studio.vocal.bank.glob("*.wav")):
@@ -112,6 +115,35 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(block)
             left -= len(block)
 
+    def events(self):
+        self.send_response(200)
+        self.headers_for("application/x-ndjson")
+        self.end_headers()
+
+    def emit(self, **obj):
+        self.wfile.write((json.dumps(obj, ensure_ascii=False) + "\n").encode())
+        self.wfile.flush()
+
+    def prepare_resources(self, action, length):
+        if not studio.IMPORT_LOCK.acquire(blocking=False):
+            raise ValueError("正在准备资源或生成歌曲，请稍后再试")
+        try:
+            if action == "bank":
+                prepare.install_bank(self.rfile, self.headers.get("Content-Type", ""), length)
+                samples.cache_clear()
+                return self.send_json({"count": len(samples())})
+            self.events()
+            try:
+                prepare.install_models(self.emit)
+                self.emit(ready=True)
+            except (BrokenPipeError, ConnectionResetError):
+                return
+            except Exception:
+                logger.exception("下载模型失败")
+                self.emit(error="模型下载未完成，请检查网络后重试。已装好的模型会保留。")
+        finally:
+            studio.IMPORT_LOCK.release()
+
     def upload(self, params, length):
         if not 0 < length <= 150 * 1024 * 1024:
             raise ValueError("请上传不超过 150 MB 的歌曲")
@@ -128,18 +160,17 @@ class Handler(BaseHTTPRequestHandler):
                             return
                         f.write(block)
                         length -= len(block)
-                self.send_response(200)
-                self.headers_for("application/x-ndjson")
-                self.end_headers()
-
-                def emit(**obj):
-                    self.wfile.write((json.dumps(obj, ensure_ascii=False) + "\n").encode())
-                    self.wfile.flush()
+                self.events()
+                emit = self.emit
 
                 try:
                     if ("start" in params) != ("end" in params):
                         raise ValueError("截取片段时请同时填写起点和终点")
                     emit(stage="读取歌曲")
+                    role = params.get("role", [""])[0]
+                    voice = studio.custom_voice(role) if role else None
+                    if not voice:
+                        prepare.生成索引.validate(prepare.BANK)
                     key = studio.create(
                         source,
                         params["name"][0],
@@ -148,6 +179,7 @@ class Handler(BaseHTTPRequestHandler):
                         float(params["end"][0]) if "end" in params else None,
                         lambda step: emit(stage=step),
                         lambda done, total: emit(done=done, total=total),
+                        voice=voice,
                     )
                     emit(id=key)
                 except subprocess.CalledProcessError:
@@ -162,6 +194,38 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             studio.IMPORT_LOCK.release()
 
+    def voice(self, action, params, length):
+        if action == "decode":
+            if not 0 < length <= 30 * 1024 * 1024:
+                raise ValueError("请选 30 MB 以内的录音")
+            with tempfile.TemporaryDirectory() as folder:
+                source = Path(folder) / "录音"
+                source.write_bytes(self.rfile.read(length))
+                target = Path(folder) / "单声道.wav"
+                studio.decode_voice(source, target)
+                return self.send_file(target)
+        if not 0 < length <= studio.vocal.ix(3) * 4 or length % 4:
+            raise ValueError("请截取 0.1 至 3 秒的录音")
+        x = np.frombuffer(self.rfile.read(length), dtype="<f4").astype(float)
+        profile = studio.personal.analyze(x)
+        info = profile[0]
+        if action == "save":
+            role = params.get("role", [""])[0].strip()
+            word = params.get("word", [""])[0].strip()
+            if role in (*studio.roles.values(), "混合"):
+                raise ValueError("这是已有的经典角色，请给自己的录音换个角色名")
+            with studio.STATE_LOCK:
+                saved = studio.personal.save(x, info, role, word)
+            return self.send_json(saved)
+        out = io.BytesIO()
+        sf.write(out, studio.personal.preview(profile), studio.vocal.sr, format="WAV")
+        self.send_response(200)
+        self.headers_for("audio/wav")
+        self.send_header("X-Voice-Hz", str(info["hz"] or 0))
+        self.send_header("Content-Length", str(out.tell()))
+        self.end_headers()
+        self.wfile.write(out.getvalue())
+
     def route(self):
         host = self.headers.get("Host")
         if host not in {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}:
@@ -175,6 +239,14 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get("X-Studio") != "1":
                 return self.send_json({"error": "请从工作台打开"}, 403)
             length = int(self.headers.get("Content-Length", 0))
+            if (
+                len(parts) == 3
+                and parts[:2] == ["api", "voice"]
+                and parts[2] in ("decode", "preview", "save")
+            ):
+                return self.voice(parts[2], q, length)
+            if parts in (["api", "setup", "models"], ["api", "setup", "bank"]):
+                return self.prepare_resources(parts[-1], length)
             if parts == ["api", "import"]:
                 return self.upload(q, length)
             if parts[:2] == ["api", "change"] and len(parts) == 3 and 0 < length < 65536:
@@ -184,13 +256,21 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("无法保存这次修改")
         match parts:
             case ["api", "library"]:
+                setup = prepare.status()
                 self.send_json(
-                    {"songs": studio.song_list(), "count": len(samples()), **studio.catalog()}
+                    {
+                        "songs": studio.song_list(),
+                        "count": len(samples()) + len(studio.personal.samples()),
+                        "setup": setup,
+                        **studio.catalog(classic=setup["bank"]),
+                    }
                 )
             case ["api", "project", key]:
                 self.send_json(studio.Project(key).view())
             case ["api", "samples"]:
-                self.send_json(samples())
+                self.send_json({**studio.personal.samples(), **samples()})
+            case ["sample", stem] if stem in studio.personal.samples():
+                self.send_file(studio.personal.path(stem))
             case ["sample", stem] if stem in samples():
                 self.send_file(studio.vocal.bank / (stem + ".wav"))
             case ["audio", key, track]:

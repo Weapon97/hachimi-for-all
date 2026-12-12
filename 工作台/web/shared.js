@@ -8,10 +8,17 @@ export const esc = (value) =>
     (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
   )
 export const cover = (id) => (['fire', 'poker'].includes(id) ? id + '.svg' : 'vinyl.svg')
+const portraits = new Map([
+  ['哈基米', 'cat'],
+  ['叮咚鸡', 'chick'],
+  ['大狗', 'dog'],
+  ['混合', 'tag'],
+  ['拼字', 'tag'],
+])
 export const avatar = (role) =>
-  '<img class="avatar" src="/' +
-  ({ 哈基米: 'cat', 叮咚鸡: 'chick', 大狗: 'dog' }[role] || 'tag') +
-  '.svg" alt="">'
+  portraits.has(role)
+    ? '<img class="avatar" src="/' + portraits.get(role) + '.svg" alt="">'
+    : '<span class="avatar initial" aria-hidden="true">' + esc([...role][0]) + '</span>'
 export const clock = (t) =>
   [Math.floor(t / 60), Math.floor(t % 60)].map((n) => String(n).padStart(2, '0')).join(':')
 export const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
@@ -41,6 +48,22 @@ export async function api(path, body) {
   const result = await r.json()
   if (!r.ok) throw new Error(result.error || '请求失败，请重试')
   return result
+}
+export async function* events(response) {
+  if (!response.ok) throw new Error((await response.json()).error)
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+  let rest = ''
+  while (true) {
+    const chunk = await reader.read()
+    if (chunk.done) break
+    const lines = (rest + chunk.value).split('\n')
+    rest = lines.pop()
+    for (const line of lines) {
+      const event = JSON.parse(line)
+      if (event.error) throw new Error(event.error)
+      yield event
+    }
+  }
 }
 export function media(p, track) {
   return '/audio/' + p.id + '/' + track + '?v=' + p.version

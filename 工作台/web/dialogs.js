@@ -1,8 +1,7 @@
-import { $, icon, esc, api, toast, sample, media, clock } from './shared.js'
+import { $, icon, esc, api, toast, sample, media, clock, events } from './shared.js'
 const modal = $('#modal')
 let previewURL,
-  generating = false,
-  bank
+  generating = false
 modal.addEventListener('cancel', (e) => {
   if (generating) e.preventDefault()
 })
@@ -45,32 +44,86 @@ function rename(value, save) {
     else error('请输入工程名称')
   }
 }
-async function samples() {
+async function samples(library, add, setup) {
   open(
     'bank',
     '音源库',
-    `<input id="filter" type="search" placeholder="搜索字词、角色或文件名" class="search"><div class="soundList"></div><p id="matches"></p>`,
+    `<div class="bankTools">
+      <div class="tabs"><button id="allVoices" class="on">全部</button><button id="myVoices">我的声音</button></div>
+      <button id="addVoice">${icon('plus', 16)}添加声音</button>
+    </div>
+    <input id="filter" type="search" placeholder="搜索字词、角色或文件名" class="search"><div class="soundList"></div>
+    <div class="bankFoot"><p id="matches"></p>${library.setup.bank ? '' : '<button id="addBank">导入经典音源包</button>'}</div>`,
   )
+  $('#matches').after($('#bankHint .bankLink').cloneNode(true))
+  $('#addVoice').onclick = () => add()
+  if ($('#addBank'))
+    $('#addBank').onclick = () => {
+      modal.close()
+      setup()
+    }
   $('#filter').focus()
+  let bank,
+    mine = false
+  const playable = new Map()
+  for (const [role, words] of Object.entries(library.voices)) {
+    for (const [word, names] of Object.entries(words)) {
+      for (const name of names) {
+        const entry = playable.get(name) || { word, roles: [] }
+        entry.roles.push(role)
+        playable.set(name, entry)
+      }
+    }
+  }
   try {
-    bank ??= Object.entries(await api('samples'))
+    const samples = await api('samples')
+    bank = [...new Set([...playable.keys(), ...Object.keys(samples)])]
+      .filter((name) => samples[name])
+      .map((name) => {
+        const info = samples[name]
+        const entry = playable.get(name)
+        const word = entry?.word || info.word
+        const role = entry?.roles.join('、') || info.voice
+        const label = info.personal ? word + ' · ' + role : word ? word + ' · ' + name : name
+        const description = info.personal
+          ? info.hz
+            ? '我的声音 · 旋律'
+            : '我的声音 · 节奏'
+          : entry
+            ? role
+            : '仅试听'
+        return { name, info, label, description, search: (label + role).toLowerCase() }
+      })
   } catch (e) {
     return error(e.message)
   }
   if (modal.dataset.type !== 'bank') return
   function filter() {
     const q = $('#filter').value.trim().toLowerCase()
-    const hits = bank.filter(([name, n]) => (name + n.word + n.voice).toLowerCase().includes(q))
-    $('#matches').textContent = hits.length + ' 条原声 · 点击试听'
+    const hits = bank.filter(({ info, search }) => (!mine || info.personal) && search.includes(q))
+    $('#matches').textContent = hits.length ? hits.length + ' 条原声 · 点击试听' : ''
+    if (!bank.length && !mine && !q) {
+      $('.soundList').innerHTML =
+        '<p>登录夸克，下载 ha ji mi.zip，再拖到这里，无需解压。也可以点「添加声音」使用自己的录音。</p>'
+      return
+    }
     $('.soundList').innerHTML =
       hits
         .map(
-          ([name, n]) =>
-            `<button class="sound" data-sample="${esc(name)}">${icon('play')}<span>${esc(n.word ? n.word + ' · ' + name : name)}<small>${esc(n.voice)}</small></span><span>${n.duration ? esc(n.duration) + ' ms' : ''} ${n.hz ? ' · ' + Math.round(n.hz) + ' Hz' : ''}</span></button>`,
+          ({ name, info: n, label, description }) =>
+            `<button class="sound" data-sample="${esc(name)}">${icon('play')}<span>${esc(label)}<small>${esc(description)}</small></span><span>${n.duration ? esc(n.duration) + ' ms' : ''} ${n.hz ? ' · ' + Math.round(n.hz) + ' Hz' : ''}</span></button>`,
         )
-        .join('') || '<p>没有找到这条原声</p>'
+        .join('') ||
+      (mine && !q ? '<p>点「添加声音」，把录音里的一个字变成可唱的音源。</p>' : '<p>没有找到这条原声</p>')
   }
   filter()
+  for (const tab of [$('#myVoices'), $('#allVoices')])
+    tab.onclick = () => {
+      mine = tab.id === 'myVoices'
+      $('#myVoices').classList.toggle('on', mine)
+      $('#allVoices').classList.toggle('on', !mine)
+      filter()
+    }
   $('#filter').oninput = filter
   $('.soundList').onclick = (e) => {
     const el = e.target.closest('button')
@@ -97,7 +150,7 @@ function exportAudio(p) {
         ([type, title, description]) =>
           `<button class="option" data-export="${type}">${icon(type === 'plan' ? 'sliders' : 'wave', 20)}<span>${title}<small>${description}</small></span>${icon('download', 17)}</button>`,
       )
-      .join('') + '<p>工程 JSON 与伴奏 WAV 一起保留，方便换设备后继续制作。</p>',
+      .join('') + '<p>换设备继续制作时，请连同本地工程、伴奏和音源一起备份。JSON 不含录音。</p>',
   )
   modal.querySelectorAll('[data-export]').forEach(
     (btn) =>
@@ -140,6 +193,7 @@ function help() {
     `<p><b>先听一遍</b><br>点击波形跳到想听的位置。切换原唱、改唱、伴奏或干声时，会保留当前进度。</p>
   <p><b>把「曼」拖长</b><br>点歌词里的「曼」，拖动字长。如果空隙不够，会借用同一句下一个字的时长，不会挤到下一句。点「试听本句」听效果。</p>
   <p><b>给整句换词</b><br>点歌词左边的角色头像，选择声线。整句编辑还能自由组合音源里已有的字。高低主要调音高，厚薄主要调音色。</p>
+  <p><b>让自己的录音唱</b><br>点「添加声音」，截一个字，先听原声，再试唱。给它起个角色名、填上对应的字。想让同一个角色多唱几个字，保存时用同一个角色名。</p>
   <p><b>保留喜欢的版本</b><br>每次修改自动保存在本机，点击锁形图标可保护这一句。可以随时撤销或听初稿。导出音频会下载到浏览器的下载目录。</p><button class="primary" data-dismiss>回到工作台</button>`,
   )
 }
@@ -160,7 +214,7 @@ function keys() {
       .join('') + '<p>Windows 和 Linux 使用 Ctrl 代替 ⌘。</p>',
   )
 }
-function importFile(done, initial) {
+function importFile(done, library, initial) {
   if (generating) return
   if (previewURL) URL.revokeObjectURL(previewURL)
   open(
@@ -174,6 +228,14 @@ function importFile(done, initial) {
       <div class="importChoice">改唱范围<div class="tabs"><button data-scope="full" class="on">整首歌</button><button data-scope="clip">截取片段</button></div></div>
       <div class="formline" id="clipTimes" hidden><label>起点（秒）<input type="number" min="0" step="0.01" id="from" value="0"></label><label>终点（秒）<input type="number" min="3" step="0.01" id="to" value="30"></label></div>
       <div class="importChoice">原唱语言<div class="tabs"><button data-lang="zh" class="on">中文</button><button data-lang="en">英文</button></div></div>
+      ${
+        library.personal.length
+          ? `<label class="importChoice">改唱声线<select id="importVoice" class="select">
+        ${library.setup.bank ? '<option value="">经典角色轮唱</option>' : ''}
+        ${library.personal.map((role) => `<option value="${esc(role)}">${esc(role)} · ${esc(Object.keys(library.voices[role]).join('').slice(0, 8))}</option>`).join('')}
+      </select></label>`
+          : ''
+      }
       <button class="primary" id="make">生成整首改唱</button>
     </div><p>建议选择主唱清晰的歌曲。音频只在本机处理。</p>`,
   )
@@ -249,6 +311,7 @@ function importFile(done, initial) {
   )
   $('#make').onclick = async () => {
     const query = new URLSearchParams({ name: selected.name, lang })
+    if ($('#importVoice')?.value) query.set('role', $('#importVoice').value)
     let range = '整首歌'
     if (!full) {
       const start = from.valueAsNumber,
@@ -276,29 +339,18 @@ function importFile(done, initial) {
         body: selected,
         headers: { 'X-Studio': '1' },
       })
-      if (!r.ok) throw new Error((await r.json()).error)
-      const reader = r.body.pipeThrough(new TextDecoderStream()).getReader()
-      let rest = '',
-        id
-      while (true) {
-        const chunk = await reader.read()
-        if (chunk.done) break
-        const lines = (rest + chunk.value).split('\n')
-        rest = lines.pop()
-        for (const line of lines) {
-          const event = JSON.parse(line)
-          if (event.error) throw new Error(event.error)
-          if (event.id) id = event.id
-          if (event.stage) {
-            $('#stage').textContent = event.stage
-            $('progress').removeAttribute('value')
-            $('#detail').textContent = '生成期间请保持页面打开'
-          }
-          if (event.total) {
-            $('progress').max = event.total
-            $('progress').value = event.done
-            $('#detail').textContent = '已处理 ' + event.done + ' / ' + event.total + ' 段'
-          }
+      let id
+      for await (const event of events(r)) {
+        if (event.id) id = event.id
+        if (event.stage) {
+          $('#stage').textContent = event.stage
+          $('progress').removeAttribute('value')
+          $('#detail').textContent = '生成期间请保持页面打开'
+        }
+        if (event.total) {
+          $('progress').max = event.total
+          $('progress').value = event.done
+          $('#detail').textContent = '已处理 ' + event.done + ' / ' + event.total + ' 段'
         }
       }
       if (!id) throw new Error('生成中断，请检查工作台服务')
@@ -307,7 +359,7 @@ function importFile(done, initial) {
       toast('已生成改唱初稿')
     } catch (e) {
       generating = false
-      importFile(done, selected)
+      importFile(done, library, selected)
       error(e.message)
     } finally {
       generating = false

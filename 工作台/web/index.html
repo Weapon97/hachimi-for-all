@@ -56,11 +56,43 @@
           </button>
         </div>
       </header>
+      <section id="resources" hidden>
+        <div class="welcome">
+          <div class="cast"><img src="/dog.svg" alt="" /><img src="/cat.svg" alt="" /><img src="/chick.svg" alt="" /></div>
+          <h1>准备改唱</h1>
+          <p>首次使用需要模型和音源，准备好后就能在本机制作。</p>
+          <div class="asset">
+            <div class="assetTitle"><h2 data-icon="sliders">改唱模型</h2><span id="modelState"></span></div>
+            <p>Hybrid Demucs 分离人声，GAME 识别旋律。</p>
+            <button class="primary" id="getModels" data-icon="download">下载模型</button>
+            <progress id="installProgress" hidden aria-label="模型下载进度"></progress>
+          </div>
+          <div class="asset">
+            <div class="assetTitle"><h2 data-icon="wave">改唱音源</h2><span id="bankState"></span></div>
+            <div id="bankHint">
+              <a class="bankLink" href="https://pan.quark.cn/s/bfe49669480e" target="_blank" rel="noopener noreferrer"
+                >获取经典音源包（夸克网盘）<span data-icon="arrow"></span></a>
+              <p>登录夸克，下载 ha ji mi.zip，再拖到这里，无需解压。</p>
+            </div>
+            <div id="bankButtons">
+              <button id="chooseZip" data-icon="upload">导入 ZIP</button>
+              <button id="chooseFolder">选择文件夹</button>
+            </div>
+            <div id="yourVoice">也可以<button data-do="custom">用自己的录音</button>改唱</div>
+            <button data-do="samples" id="hearBank" data-icon="play" hidden>试听音源</button>
+            <input type="file" id="bankZip" accept=".zip" hidden />
+            <input type="file" id="bankFolder" webkitdirectory multiple hidden />
+          </div>
+          <p id="setupError" role="alert"></p>
+          <p id="noFFmpeg" hidden>未找到 FFmpeg。请用项目根目录的「启动工作台.command」重新启动。</p>
+        </div>
+      </section>
       <section id="empty" hidden>
         <img src="/logo.svg" width="64" alt="" />
         <h1>从一首喜欢的歌开始</h1>
         <p>导入整首歌或截取片段，自动生成能逐字修改的改唱初稿。</p>
         <button data-do="import" class="primary" data-icon="plus">导入歌曲</button>
+        <button data-do="samples" class="hear" data-icon="wave">试听音源或添加自己的声音</button>
       </section>
       <div id="desk" hidden>
         <section id="arrangement">

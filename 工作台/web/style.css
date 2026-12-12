@@ -655,6 +655,29 @@ h2 {
 .singer:hover {
   color: white;
 }
+.singer > span:not(.avatar) {
+  max-width: 4em;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.avatar.initial {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  background: #482e22;
+  color: #ffb291;
+  font-size: 13px;
+}
+.addSound {
+  margin-left: auto;
+  gap: 4px;
+  color: #bdbdbd;
+}
+.addSound:hover,
+.hear:hover,
+#yourVoice button:hover {
+  color: white;
+}
 .singer svg {
   color: #777;
   margin-left: auto;
@@ -978,6 +1001,132 @@ h2 {
   box-shadow: 0 5px 22px #0005;
   max-width: 85vw;
 }
+#resources {
+  overflow: auto;
+  display: flex;
+  flex: 1;
+  padding: 28px 22px;
+}
+.welcome {
+  width: min(100%, 486px);
+  margin: auto;
+}
+.cast {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 17px;
+}
+.cast img {
+  width: 54px;
+  border: 4px solid var(--bg);
+  border-radius: 50%;
+}
+.cast img:nth-child(2) {
+  width: 68px;
+  margin: 0 -10px;
+  z-index: 1;
+}
+.welcome h1 {
+  justify-content: center;
+  font-size: 28px;
+}
+.welcome p {
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.welcome > p {
+  text-align: center;
+  margin-bottom: 27px;
+}
+.asset {
+  padding: 23px 0;
+  border-top: 1px solid var(--line);
+}
+.assetTitle,
+.asset h2,
+#bankButtons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.assetTitle {
+  justify-content: space-between;
+}
+.assetTitle span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.bankLink {
+  gap: 0;
+  color: #f1f1f1;
+  font-size: 13px;
+}
+.bankLink span {
+  display: flex;
+}
+.bankLink .ic {
+  width: 15px;
+  height: 15px;
+}
+.bankLink:hover {
+  color: var(--hot);
+}
+#bankHint .bankLink {
+  margin-top: 15px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.asset button {
+  height: 38px;
+  margin-top: 17px;
+  font-size: 13px;
+}
+#bankButtons button {
+  padding: 0 18px;
+  background: #272727;
+  border: 1px solid #383838;
+  border-radius: 22px;
+}
+#bankButtons button:hover:not(:disabled) {
+  background: #353535;
+}
+#yourVoice,
+.hear {
+  color: var(--muted);
+  font-size: 13px;
+}
+#yourVoice {
+  margin-top: 16px;
+}
+#yourVoice button,
+#addBank {
+  margin: 0;
+  height: auto;
+  color: #ddd;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#yourVoice button {
+  margin-inline: 4px;
+}
+#installProgress {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  height: 5px;
+  accent-color: var(--hot);
+}
+#setupError,
+#noFFmpeg {
+  color: #ffb78e;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#setupError:empty {
+  display: none;
+}
 #empty {
   display: flex;
   flex-direction: column;
@@ -1062,6 +1211,88 @@ dialog .primary {
 }
 #modal[data-type='picker'] {
   width: min(385px, 93vw);
+}
+.bankTools,
+.bankFoot,
+.voiceActions,
+.timeHint {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.bankTools {
+  margin-bottom: 15px;
+}
+.bankFoot {
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.bankFoot #matches {
+  margin: 0 auto 0 0;
+}
+.bankFoot #matches:empty {
+  display: none;
+}
+.bankTools .tabs {
+  background: #131313;
+}
+#addVoice,
+.voiceActions button:not(.primary) {
+  border-radius: 24px;
+  height: 40px;
+  padding: 0 15px;
+  border: 1px solid #444;
+  font-size: 13px;
+}
+#addVoice:hover,
+.voiceActions button:not(.primary):hover {
+  background: #303030;
+}
+#addBank {
+  font-size: 13px;
+}
+#modal[data-type='voice'] {
+  width: min(516px, 94vw);
+}
+#voiceWave {
+  width: 100%;
+  height: 96px;
+  background: #131313;
+  border-radius: 8px;
+  display: block;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.timeHint {
+  margin-top: 9px;
+  color: #aaa;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#voiceDuration {
+  color: #efefef;
+}
+#zoomVoice {
+  color: #eee;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.voiceActions button {
+  margin: 0;
+  flex: 1;
+}
+#voiceResult {
+  text-align: center;
+}
+.voiceNames {
+  border-top: 1px solid #333;
+  padding-top: 17px;
+}
+.importChoice #importVoice {
+  width: min(72%, 230px);
+  background: #151515;
+  height: 38px;
 }
 .option,
 .sound {
@@ -1457,6 +1688,16 @@ kbd {
   }
 }
 @media (max-width: 620px) {
+  dialog {
+    padding: 19px 16px;
+  }
+  .bankTools .tabs button,
+  #addVoice,
+  .voiceActions button:not(.primary),
+  .voiceActions .primary {
+    padding: 0 10px;
+    font-size: 12px;
+  }
   :root {
     --pad: 16px;
   }

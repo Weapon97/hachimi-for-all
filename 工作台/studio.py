@@ -25,6 +25,7 @@ sys.path.insert(0, str(DEMOS / "制作底稿"))
 import trial
 
 # isort: split
+import personal
 import sing
 import vocal
 from arrange import PATTERNS
@@ -56,16 +57,29 @@ def groups(plan):
     return {str(p): list(g) for p, g in groupby(plan["notes"], lambda n: n["phrase"])}
 
 
-def catalog():
-    choices = {role: {} for role in roles.values()}
-    for key, char in glyph.items():
-        role = roles[name_for(key, 65, 0.25)[1]]
-        choices[role][char] = sing.samples_for(key)
-    presets = {
-        roles[k]: ["".join(glyph[c] for c in s) for s in patterns] for k, patterns in PATTERNS.items()
-    }
-    presets["拼字"] = ["火力全开"]
-    return {"voices": choices, "presets": presets}
+def catalog(*, classic=True):
+    choices = {}
+    presets = {}
+    if classic:
+        choices = {role: {} for role in roles.values()}
+        for key, char in glyph.items():
+            role = roles[name_for(key, 65, 0.25)[1]]
+            choices[role][char] = sing.samples_for(key)
+        presets = {
+            roles[k]: ["".join(glyph[c] for c in s) for s in patterns] for k, patterns in PATTERNS.items()
+        }
+        presets["拼字"] = ["火力全开"]
+    custom = personal.voices()
+    for role, words in custom.items():
+        presets[role] = ["".join(words)[:24]]
+    return {"voices": {**choices, **custom}, "presets": presets, "personal": list(custom)}
+
+
+def custom_voice(role):
+    words = personal.voices().get(role)
+    if not words:
+        raise ValueError("请先在音源库添加这个角色的录音")
+    return [{"word": word, "role": role, "sample": keys[0]} for word, keys in words.items()]
 
 
 @lru_cache(maxsize=48)
@@ -135,7 +149,7 @@ def adapted_line(notes, words):
             if role != "大狗" and note["role"] == "大狗" and note["pitch"] < 60:
                 note["pitch"] += 12
             note.update(word=word, role=role)
-            note["sample"] = name_for(sing.letter(note), note["pitch"], note["length"])[0]
+            note["sample"] = sing.recordings(note)[0]
         note["tail"] = j == len(words) - 1
         result.append(note)
     return result
@@ -336,7 +350,44 @@ class Project:
         return {"mp3": output, "dry": dry, "mix": mix}[track]
 
 
-def create(source, name, lang, start, end, notify, on_window=None):
+def decode_voice(source, target):
+    """在本机统一解码，包括浏览器不一定能直接播放的 M4A。"""
+    try:
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-nostdin",
+                "-v",
+                "error",
+                "-protocol_whitelist",
+                "file",
+                "-format_whitelist",
+                "wav,mp3,mov,flac,aac",
+                "-i",
+                str(source),
+                "-t",
+                "181",
+                "-vn",
+                "-ac",
+                "1",
+                "-ar",
+                str(vocal.sr),
+                "-c:a",
+                "pcm_s16le",
+                str(target),
+            ],
+            capture_output=True,
+            check=True,
+            timeout=35,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        raise ValueError("读不出录音，请换用 WAV、MP3、M4A 或 FLAC 文件") from exc
+    duration = sf.info(target).duration
+    if not 0.1 <= duration <= 180:
+        raise ValueError("请选 0.1 秒至 3 分钟的录音，再从里面截取一个字")
+
+
+def create(source, name, lang, start, end, notify, on_window=None, *, voice=None):
     if lang not in ("zh", "en"):
         raise ValueError("请选择中文或英文原唱")
     if end is not None and not (0 <= start < end and math.isfinite(end) and end - start >= 3):
@@ -346,8 +397,6 @@ def create(source, name, lang, start, end, notify, on_window=None):
     length = [] if end is None else ["-t", str(end - start)]
     if not (MODEL / "config.json").exists():
         raise ValueError("缺少 GAME 模型，请按 README 安装后重试")
-    if not (vocal.bank / "oto.ini").is_file():
-        raise ValueError("请按 README 放入配套音源包")
     key = uuid4().hex
     dest = LOCAL / key
     with tempfile.TemporaryDirectory(dir=LOCAL) as folder:
@@ -383,7 +432,7 @@ def create(source, name, lang, start, end, notify, on_window=None):
         if duration < 2.99:
             raise ValueError("歌曲或选中的片段需要至少 3 秒")
         base = tmp / "初稿"
-        trial.generate(clip, lang, 0, duration, base, MODEL, notify, on_window)
+        trial.generate(clip, lang, 0, duration, base, MODEL, notify, on_window, voice=voice)
         clip.rename(base / "原曲.wav")
         plan = read(base / "工程.json")
         plan["source"].update(file=name, start=start, end=start + duration)

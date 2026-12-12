@@ -1,6 +1,7 @@
 """同一个可修改的逐字工程用于自动初稿和局部返工。"""
 
 import numpy as np
+import personal
 from cast import (
     busadd,
     delay,
@@ -36,6 +37,17 @@ def samples_for(w):
     return sorted(candidates)
 
 
+def recordings(n):
+    """返回默认采样和可选原声；同一角色同一字可以有多个版本。"""
+    if n["role"] in roles.values():
+        w = letter(n)
+        return name_for(w, n["pitch"], n["length"])[0], samples_for(w)
+    candidates = personal.voices().get(n["role"], {}).get(n["word"])
+    if not candidates:
+        raise ValueError(f"{n['role']} 没有可用的「{n['word']}」")
+    return candidates[0], candidates
+
+
 def edit(plan, changes):
     """按从 1 开始的字序定位。只改指定的字；其他起点不随时长顺延。"""
     for change in changes:
@@ -60,12 +72,11 @@ def edit(plan, changes):
         if unknown:
             raise ValueError(f"无法修改这些参数：{unknown}")
         n.update(opts)
-        w = letter(n)
+        default, candidates = recordings(n)
         if {"word", "role"} & opts.keys() and "sample" not in opts:
-            n["sample"] = name_for(w, n["pitch"], n["length"])[0]
-        candidates = samples_for(w)
+            n["sample"] = default
         if n["sample"] not in candidates:
-            raise ValueError(f"「{n['word']}」没有这条采样。可用：{sorted(candidates)}")
+            raise ValueError(f"「{n['word']}」没有这条采样，请重新选择原声")
         if (
             n["length"] < 0.08
             or n["start"] < 0
@@ -79,11 +90,14 @@ def edit(plan, changes):
 
 
 def make_note(n):
-    w = letter(n)
     p = n["pitch"]
     d = n["length"]
-    name, role = name_for(w, p, d)
     curve = tuple(tuple(q) for q in n.get("curve", ()))
+    if n["role"] not in roles.values():
+        profile = personal.profile(n["sample"])
+        return personal.synthesize(profile, p, d, n["tone"], curve), 0
+    w = letter(n)
+    name, role = name_for(w, p, d)
     if n["tone"] == 0 and n["sample"] == name:
         return phoneme(w, p, d, curve)[2:]
     if n["sample"] not in regions:
@@ -101,10 +115,10 @@ def sing(plan, bed, *, offset=0):
     notes = plan["notes"]
     for n in notes:
         y, pre = make_note(n)
-        w = letter(n)
-        role = name_for(w, n["pitch"], n["length"])[1]
+        w = letter(n) if n["role"] in roles.values() else None
+        role = name_for(w, n["pitch"], n["length"])[1] if w else "tag"
         vol = {"cat": 1.0, "dog": 1.073, "chick": 0.907, "tag": 1.0}[role] * n["gain"]
-        vol *= dict(h=0.975, j=0.945, m=1.0, B=1.016, x=0.92, y=0.96).get(w, 1.0)
+        vol *= {"h": 0.975, "j": 0.945, "m": 1.0, "B": 1.016, "x": 0.92, "y": 0.96}.get(w, 1.0)
         if n["pitch"] > 71:
             vol *= 0.93
         pan = {"cat": -0.018, "dog": 0.098, "chick": -0.115, "tag": 0}[role]

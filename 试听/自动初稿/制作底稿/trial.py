@@ -15,9 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache"
 sys.path[:0] = [str(ROOT.parent / demo / "制作底稿") for demo in ("生日快乐", "中英文双曲")]
 
-from vocal import filt, ix, sr
-
 from sing import bed_level, edit, sing
+from vocal import filt, ix, sr
 
 
 def stems(track, start, end, on_window=None):
@@ -191,7 +190,7 @@ def save(folder, plan, bed, name, on_window=None):
     )
 
 
-def generate(song, language, start, end, output, model, progress=print, on_window=None):
+def generate(song, language, start, end, output, model, progress=print, on_window=None, *, voice=None):
     """命令行和工作台使用相同的识别、编排与导出流程。"""
     from arrange import score
     from transcribe import Game, melody
@@ -203,7 +202,13 @@ def generate(song, language, start, end, output, model, progress=print, on_windo
     raw = melody(Game(model), mono, language, on_window)
     progress("编排台词和声线")
     plan = score(raw, mono, bed.astype("float64"))
-    plan["source"] = dict(file=song.name, start=start, end=end, language=language)
+    if voice:
+        # 轮唱编排中的大狗低八度只适用于原来的角色。
+        for i, n in enumerate(plan["notes"]):
+            if n["role"] == "大狗" and n["pitch"] < 60:
+                n["pitch"] += 12
+            n.update(voice[i % len(voice)])
+    plan["source"] = {"file": song.name, "start": start, "end": end, "language": language}
     progress("合成改唱和分轨")
     save(output, plan, bed, "自动初稿", on_window)
     (output / "识别音符.json").write_text(json.dumps(raw, indent=2) + "\n")

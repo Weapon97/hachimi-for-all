@@ -1,6 +1,8 @@
 import { $, all, icon, esc, cover, avatar, clock, clamp, fillRange, api, toast, sample } from './shared.js'
 import { player } from './player.js'
 import { dialogs } from './dialogs.js'
+import { needsSetup, setupView } from './resources.js'
+import { addVoice } from './voice.js'
 
 let library,
   project,
@@ -52,6 +54,7 @@ async function load(id) {
     line = 0
     mode = 'word'
     viewBefore = 0
+    $('#resources').hidden = true
     $('#empty').hidden = true
     $('#desk').hidden = false
     lyricList.scrollTop = 0
@@ -62,10 +65,18 @@ async function load(id) {
     loading = false
   }
 }
+async function refreshLibrary() {
+  library = await api('library')
+  projects()
+}
 async function init(id) {
   try {
-    library = await api('library')
-    projects()
+    await refreshLibrary()
+    if (needsSetup(library) && (!library.songs.length || !$('#resources').hidden)) {
+      showSetup()
+      return
+    }
+    $('#resources').hidden = true
     if (!library.songs.length) {
       $('#empty').hidden = false
       return
@@ -114,7 +125,7 @@ function render(reset = false) {
         )
         .join('')
       return `<div class="lyric" data-row="${i}"><button class="start" data-row-action="play" title="播放第 ${i + 1} 句"><span>${clock(row[0].start)}</span>${icon('play', 16)}</button>
-      <button class="singer" data-row-action="voice" title="整句换词或换声线">${avatar(singer)}<span>${singer}</span>${icon('down', 13)}</button>
+      <button class="singer" data-row-action="voice" title="${esc(singer)} · 整句换词或换声线">${avatar(singer)}<span>${esc(singer)}</span>${icon('down', 13)}</button>
       <div class="words">${content}</div>
       <div class="rowActions"><button class="icon" data-row-action="edit" title="编辑整句">${icon('rename')}</button>
       <button class="icon ${lock ? 'locked' : ''}" data-row-action="lock" title="${lock ? '解锁' : '锁定'}本句">${icon(lock ? 'lock' : 'unlock')}</button></div></div>`
@@ -154,7 +165,7 @@ function panel() {
   const same = next?.phrase === n.phrase
   const limit = same ? Math.min(next.start + next.length - 0.09, nextNext?.start ?? Infinity) : gapEnd
   const maxMs = Math.floor(1000 * (limit - n.start) + 0.01)
-  const candidates = library.voices[n.role][n.word],
+  const candidates = library.voices[n.role]?.[n.word] || [],
     disabled = locked()
   const leftEdge = previous ? previous.start + previous.length : 0
   const changedLine = project.changed.includes(number())
@@ -171,13 +182,13 @@ function panel() {
   const sourceOptions = candidates
     .map(
       (name, i) =>
-        `<option value="${esc(name)}" ${name === n.sample ? 'selected' : ''}>录音 ${i + 1} · ${esc(name)}</option>`,
+        `<option value="${esc(name)}" ${name === n.sample ? 'selected' : ''}>录音 ${i + 1} · ${esc(library.personal.includes(n.role) ? n.role + '「' + n.word + '」' : name)}</option>`,
     )
     .join('')
-  const palette = Object.keys(library.voices[n.role])
+  const palette = Object.keys(library.voices[n.role] || {})
     .map((c) => `<button data-char="${c}" class="${n.word === c ? 'active' : ''}">${c}</button>`)
     .join('')
-  const preset = library.presets[n.role]
+  const preset = (library.presets[n.role] || [])
     .filter((s) => s !== titleOf(row))
     .sort((a, b) => Math.abs(a.length - row.length) - Math.abs(b.length - row.length))
     .slice(0, 4)
@@ -196,7 +207,7 @@ function panel() {
   editor.innerHTML =
     hint +
     `<fieldset ${disabled ? 'disabled' : ''}>
-    <div class="subheading">${isLine ? '整句声线' : '角色声线'}</div>
+    <div class="subheading">${isLine ? '整句声线' : '角色声线'}<button data-do="custom" class="addSound">${icon('plus', 14)}添加声音</button></div>
     <button class="picker" data-do="chooseVoice">${avatar(singer)}${singer}${icon('down', 16)}</button>
     ${lyric}<div class="rangeSet">
     ${isLine ? '' : slider('length', '字长', 80, Math.max(80, maxMs), 1, Math.round(n.length * 1000))}
@@ -243,12 +254,11 @@ async function change(op, fields = {}) {
 function edit(set) {
   return change('edit', { items: [{ at, set }] })
 }
-function replace(text, role = selected().role) {
+function replace(text, role) {
   const chars = [...text.trim().replace(/\s/g, '')]
   const words = chars.map((word, i) => {
     const preferred = current()[i]
-    const oldRole =
-      preferred?.word === word && library.voices[role]?.[word] === undefined ? preferred.role : role
+    const oldRole = role ?? (preferred?.word === word ? preferred.role : selected().role)
     return {
       word,
       role: library.voices[oldRole]?.[word]
@@ -273,7 +283,10 @@ function chooseVoice() {
     const presets = library.presets[role]
       .slice()
       .sort((a, b) => Math.abs(a.length - row.length) - Math.abs(b.length - row.length))
-    const text = viable ? (isLine ? titleOf(row) : n.word) : isLine ? presets[0] : Object.keys(chars)[0]
+    const sequence = library.personal.includes(role)
+      ? [...presets[0].repeat(row.length)].slice(0, row.length).join('')
+      : presets[0]
+    const text = viable ? (isLine ? titleOf(row) : n.word) : isLine ? sequence : Object.keys(chars)[0]
     const detail = viable ? '保留台词' : isLine ? '换成「' + text + '」' : '选择一个已有的字'
     return { role, text, detail, viable }
   })
@@ -398,6 +411,33 @@ function sync(t, forced, inClip = false) {
     viewBefore = i
   }
 }
+function showSetup(zip) {
+  player.pause()
+  setupView(library, init, zip)
+}
+function custom(file) {
+  const inProject = project && !$('#desk').hidden
+  const note = inProject && !locked() ? selected() : null
+  addVoice(library.personal, note, file, async (item, apply) => {
+    if (inProject) {
+      await refreshLibrary()
+      panel()
+      if (apply && selected() === note) {
+        mode = 'word'
+        const { word, voice: role, sample } = item
+        if (!(await edit({ word, role, sample, pitch: adjustedPitch(note, role) }))) return
+      }
+    } else await init()
+    toast(
+      '已保存「' +
+        item.word +
+        '」到 ' +
+        item.voice +
+        (item.hz ? '' : ' · 节奏播放') +
+        (apply ? '，已替换选中字' : ''),
+    )
+  })
+}
 player.init(current, sync)
 const actions = {
   sidebar() {
@@ -410,8 +450,9 @@ const actions = {
   closeEditor() {
     document.body.classList.remove('editing')
   },
-  import: () => dialogs.importFile(init),
-  samples: () => dialogs.samples(),
+  import: () => (needsSetup(library) ? showSetup() : dialogs.importFile(init, library)),
+  samples: () => dialogs.samples(library, custom, showSetup),
+  custom: () => custom(),
   search() {
     songSearch.hidden = !songSearch.hidden
     if (songSearch.hidden) {
@@ -500,7 +541,10 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('dragover', (e) => {
   if (!e.dataTransfer.types.includes('Files')) return
   e.preventDefault()
-  if (!modal.open) $('#dropOverlay').hidden = false
+  if (!modal.open) {
+    $('#dropOverlay').textContent = !library?.setup.bank ? '拖入音源 ZIP 或音频文件' : '松开以导入歌曲'
+    $('#dropOverlay').hidden = false
+  }
 })
 window.addEventListener('dragleave', (e) => {
   if (!e.relatedTarget) $('#dropOverlay').hidden = true
@@ -508,7 +552,15 @@ window.addEventListener('dragleave', (e) => {
 window.addEventListener('drop', (e) => {
   e.preventDefault()
   $('#dropOverlay').hidden = true
-  if (e.dataTransfer.files.length && (!modal.open || modal.dataset.type === 'import'))
-    dialogs.importFile(init, e.dataTransfer.files[0])
+  const file = e.dataTransfer.files[0]
+  if (!file || !library || (modal.open && !['import', 'bank'].includes(modal.dataset.type))) return
+  if (/\.zip$/i.test(file.name)) {
+    if (library.setup.bank) return toast('经典音源包已安装，可在音源库试听')
+    modal.close()
+    return showSetup(file)
+  }
+  if ((modal.open && modal.dataset.type === 'bank') || !$('#resources').hidden) return custom(file)
+  if (needsSetup(library)) return showSetup()
+  dialogs.importFile(init, library, file)
 })
 init()

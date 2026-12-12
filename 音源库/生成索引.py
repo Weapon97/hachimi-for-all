@@ -3,7 +3,7 @@
 import csv
 from collections import defaultdict
 from pathlib import Path
-from struct import unpack_from
+from struct import iter_unpack, unpack_from
 
 import soundfile as sf
 
@@ -24,27 +24,40 @@ def used_samples():
 def pitch(path):
     if not path.is_file():
         return "", "缺 FRQ"
-    with path.open("rb") as f:
-        header = f.read(20)
-    if len(header) < 20 or header[:8] != b"FREQ0003":
+    raw = path.read_bytes()
+    if len(raw) < 56 or raw[:8] != b"FREQ0003" or unpack_from("<I", raw, 8)[0] != 256:
         return "", "FRQ 格式不匹配"
-    freq = unpack_from("<d", header, 12)[0]
-    return (round(freq, 2), "") if freq > 0 else ("", "需要重新测音高")
+    if len(raw) != 40 + 16 * unpack_from("<I", raw, 36)[0]:
+        return "", "FRQ 不完整"
+    freq = unpack_from("<d", raw, 12)[0]
+    # vocal.analyze 需要至少一个可用的音高帧才能插值。
+    if not any(freq * 0.76 < f < freq * 1.29 for f, _ in iter_unpack("<dd", raw[40:])):
+        return "", "没有可用的音高帧"
+    return round(freq, 2), ""
 
 
-def main():
-    bank = ROOT / "原始音源" / "ha ji mi"
-    if not bank.is_dir():
-        raise SystemExit("请先把完整的 ha ji mi 音源包放入 音源库/原始音源/。")
+def validate(bank):
+    oto = bank / "oto.ini"
+    if not oto.is_file() or not oto.stat().st_size:
+        raise ValueError("请选择含 oto.ini 的完整 ha ji mi 音源包")
+    uses = used_samples()
+    for filename in sorted(uses):
+        wav = bank / filename
+        if not wav.is_file() or not wav.stat().st_size:
+            raise ValueError(f"音源包缺少有效录音 {filename}，请重新选择完整的音源包")
+        frq = bank / (wav.stem + "_wav.frq")
+        _, problem = pitch(frq)
+        if problem:
+            raise ValueError(f"{frq.name}：{problem}。请保留 WAV 旁的 FRQ 文件，重新导入完整包。")
+    return uses
+
+
+def build(bank, target):
+    uses = validate(bank)
     lines = (bank / "oto.ini").read_text(encoding="utf-8-sig").splitlines()
     labels = {line.partition("=")[0]: i for i, line in enumerate(lines, 1)}
     files = sorted(bank.glob("*.wav"))
-    uses = used_samples()
-    missing = set(uses) - {p.name for p in files}
-    if missing:
-        raise SystemExit("试听工程缺少采样：" + "、".join(sorted(missing)))
 
-    target = ROOT / "音源索引" / (bank.name + ".csv")
     target.parent.mkdir(exist_ok=True)
     with target.open("w", encoding="utf-8-sig", newline="") as out:
         writer = csv.writer(out)
@@ -58,7 +71,17 @@ def main():
             singers = "、".join(sorted({s for _, s in roles}))
             writer.writerow([wav.name, words, singers, info.samplerate, round(info.duration * 1000, 2),
                              freq, labels.get(wav.name, ""), note])
-    print(f"{target.name}：{len(files)} 条录音；现有试听工程用到 {len(uses)} 条。")
+    return len(files), len(uses)
+
+
+def main():
+    bank = ROOT / "原始音源" / "ha ji mi"
+    target = ROOT / "音源索引" / (bank.name + ".csv")
+    try:
+        count, used = build(bank, target)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    print(f"{target.name}：{count} 条录音；现有试听工程用到 {used} 条。")
 
 
 if __name__ == "__main__":

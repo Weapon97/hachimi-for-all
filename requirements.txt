@@ -6,3 +6,4 @@ pyworld==0.3.5
 torch==2.7.1
 torchaudio==2.7.1
 onnxruntime>=1.20,<2
+werkzeug>=3.1,<4

@@ -1,0 +1,249 @@
+"""人人哈吉米本机工作台。只在回环地址提供界面和白名单音频。"""
+
+import argparse
+import csv
+import json
+import logging
+import mimetypes
+import os
+import re
+import subprocess
+import tempfile
+import threading
+import webbrowser
+from functools import lru_cache
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, quote, unquote, urlsplit
+
+import studio
+
+logger = logging.getLogger(__name__)
+WEB = Path(__file__).with_name("web")
+INDEX = studio.ROOT / "音源库" / "音源索引" / "ha ji mi.csv"
+EXPORTS = {
+    "mp3": "改唱.mp3",
+    "mix": "混音.wav",
+    "bed": "伴奏.wav",
+    "dry": "干声.wav",
+    "plan": "工程.json",
+}
+
+
+@lru_cache(maxsize=1)
+def samples():
+    labels = {}
+    if INDEX.exists():
+        with INDEX.open(encoding="utf-8-sig") as f:
+            labels = {row["采样"]: row for row in csv.DictReader(f)}
+    result = {}
+    for p in sorted(studio.vocal.bank.glob("*.wav")):
+        info = labels.get(p.name, {})
+        result[p.stem] = {
+            "word": info.get("工程用字", ""),
+            "voice": info.get("使用过的声线", ""),
+            "duration": info.get("时长 ms", ""),
+            "hz": info.get("FRQ 平均基频 Hz", ""),
+        }
+    return result
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def headers_for(self, kind, filename=None):
+        self.send_header("Content-Type", kind)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+        )
+        if filename:
+            self.send_header(
+                "Content-Disposition", "attachment; filename*=UTF-8''" + quote(filename, safe="")
+            )
+
+    def send_json(self, data, code=200, name=None):
+        body = json.dumps(data, ensure_ascii=False, allow_nan=False).encode()
+        self.send_response(code)
+        self.headers_for("application/json; charset=utf-8", name)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_file(self, path):
+        with path.open("rb") as f:
+            self.stream(f)
+
+    def stream(self, f, filename=None):
+        size = os.fstat(f.fileno()).st_size
+        start, end = 0, size - 1
+        req = self.headers.get("Range")
+        if req:
+            m = re.fullmatch(r"bytes=(\d*)-(\d*)", req)
+            if m and m[1]:
+                start = int(m[1])
+                if m[2]:
+                    end = min(end, int(m[2]))
+            elif m and m[2]:
+                start = max(0, size - int(m[2]))
+            else:
+                start = size
+            if start > end:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.end_headers()
+                return
+        self.send_response(206 if req else 200)
+        self.headers_for(mimetypes.guess_type(f.name)[0] or "application/octet-stream", filename)
+        self.send_header("Content-Length", str(end - start + 1))
+        self.send_header("Accept-Ranges", "bytes")
+        if req:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        f.seek(start)
+        left = end - start + 1
+        while left:
+            block = f.read(min(128 * 1024, left))
+            if not block:
+                break
+            self.wfile.write(block)
+            left -= len(block)
+
+    def upload(self, params, length):
+        if not 0 < length <= 150 * 1024 * 1024:
+            raise ValueError("请上传不超过 150 MB 的歌曲")
+        if not studio.IMPORT_LOCK.acquire(blocking=False):
+            raise ValueError("另一首歌曲还在生成，请稍后再试")
+        try:
+            studio.LOCAL.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=studio.LOCAL) as folder:
+                source = Path(folder) / "audio"
+                with source.open("wb") as f:
+                    while length:
+                        block = self.rfile.read(min(1024 * 1024, length))
+                        if not block:
+                            return
+                        f.write(block)
+                        length -= len(block)
+                self.send_response(200)
+                self.headers_for("application/x-ndjson")
+                self.end_headers()
+
+                def emit(**obj):
+                    self.wfile.write((json.dumps(obj, ensure_ascii=False) + "\n").encode())
+                    self.wfile.flush()
+
+                try:
+                    if ("start" in params) != ("end" in params):
+                        raise ValueError("截取片段时请同时填写起点和终点")
+                    emit(stage="读取歌曲")
+                    key = studio.create(
+                        source,
+                        params["name"][0],
+                        params["lang"][0],
+                        float(params["start"][0]) if "start" in params else 0,
+                        float(params["end"][0]) if "end" in params else None,
+                        lambda step: emit(stage=step),
+                        lambda done, total: emit(done=done, total=total),
+                    )
+                    emit(id=key)
+                except subprocess.CalledProcessError:
+                    emit(error="无法解码或导出音频，请检查文件格式和 FFmpeg")
+                except (ValueError, FileNotFoundError) as e:
+                    emit(error=str(e))
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+                except Exception:
+                    logger.exception("生成改唱初稿失败")
+                    emit(error="生成失败。请检查模型、音源，并选一段有清晰人声的歌曲")
+        finally:
+            studio.IMPORT_LOCK.release()
+
+    def route(self):
+        host = self.headers.get("Host")
+        if host not in {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}:
+            return self.send_json({"error": "仅限本机访问"}, 403)
+        if self.headers.get("Origin", f"http://{host}") != f"http://{host}":
+            return self.send_json({"error": "只接受来自本工作台的操作"}, 403)
+        url = urlsplit(self.path)
+        parts = unquote(url.path).strip("/").split("/")
+        q = parse_qs(url.query)
+        if self.command == "POST":
+            if self.headers.get("X-Studio") != "1":
+                return self.send_json({"error": "请从工作台打开"}, 403)
+            length = int(self.headers.get("Content-Length", 0))
+            if parts == ["api", "import"]:
+                return self.upload(q, length)
+            if parts[:2] == ["api", "change"] and len(parts) == 3 and 0 < length < 65536:
+                data = json.loads(self.rfile.read(length))
+                with studio.STATE_LOCK:
+                    return self.send_json(studio.Project(parts[2]).apply(data))
+            raise ValueError("无法保存这次修改")
+        match parts:
+            case ["api", "library"]:
+                self.send_json(
+                    {"songs": studio.song_list(), "count": len(samples()), **studio.catalog()}
+                )
+            case ["api", "project", key]:
+                self.send_json(studio.Project(key).view())
+            case ["api", "samples"]:
+                self.send_json(samples())
+            case ["sample", stem] if stem in samples():
+                self.send_file(studio.vocal.bank / (stem + ".wav"))
+            case ["audio", key, track]:
+                # 在锁内打开当前版本，随后允许其他音轨渲染，不等浏览器读完。
+                with studio.AUDIO_LOCK:
+                    project = studio.Project(key)
+                    if "v" in q and int(q["v"][0]) != project.state["version"]:
+                        raise studio.Conflict("版本已更新，请刷新后试听")
+                    name = None
+                    if "download" in q and track in EXPORTS:
+                        name = project.current["title"] + "-" + EXPORTS[track]
+                    if track != "plan":
+                        audio = project.audio(track).open("rb")
+                if track == "plan":
+                    return self.send_json(project.plan(), name=name)
+                with audio:
+                    self.stream(audio, name)
+            case [file] if re.fullmatch(r"[a-z0-9_-]+\.(?:html|js|css|svg)", file):
+                self.send_file(WEB / file)
+            case [""]:
+                self.send_file(WEB / "index.html")
+            case _:
+                raise FileNotFoundError
+
+    def do_GET(self):
+        try:
+            self.route()
+        except (BrokenPipeError, ConnectionResetError):
+            return
+        except studio.Conflict as e:
+            self.send_json({"error": str(e)}, 409)
+        except FileNotFoundError:
+            self.send_json({"error": "未找到工程、音频或依赖文件"}, 404)
+        except (ValueError, IndexError, KeyError, TypeError, AttributeError) as e:
+            self.send_json({"error": str(e)}, 400)
+        except Exception:
+            logger.exception("工作台请求处理失败")
+            self.send_json({"error": "处理失败，请查看本地工作台日志"}, 500)
+
+    do_POST = do_GET
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--open", action="store_true", help="启动后打开默认浏览器")
+    parser.add_argument("--port", type=int, default=8766)
+    args = parser.parse_args()
+    with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as http:
+        url = f"http://127.0.0.1:{http.server_port}/"
+        print("人人哈吉米 · " + url, flush=True)
+        if args.open:
+            threading.Timer(0.25, webbrowser.open, args=(url,)).start()
+        try:
+            http.serve_forever()
+        except KeyboardInterrupt:
+            pass

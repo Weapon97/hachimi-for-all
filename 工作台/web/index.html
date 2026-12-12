@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>人人哈吉米 · 音乐工作台</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <aside id="sidebar">
+      <div class="brand">
+        <img src="/logo.svg" alt="" width="33" height="33" />人人哈吉米
+        <button class="icon" data-do="sidebar" data-icon="panel" title="收起侧栏"></button>
+      </div>
+      <nav>
+        <button data-do="import" class="new" data-icon="plus">导入歌曲</button>
+        <button data-do="samples" data-icon="wave">音源库 <small id="total"></small></button>
+      </nav>
+      <div class="listTitle">
+        我的工程<button data-icon="search" data-do="search" class="icon" title="搜索工程"></button>
+      </div>
+      <input class="search" id="songSearch" type="search" placeholder="搜索工程" hidden />
+      <div id="songs"></div>
+      <footer>
+        <button data-do="help" data-icon="help">使用帮助</button>
+        <button data-do="keys" data-icon="keys">快捷键</button>
+        <a
+          href="https://github.com/Weapon97/hachimi-for-all"
+          target="_blank"
+          rel="noreferrer"
+          data-icon="github"
+          >Hachimi for All <span data-icon="arrow"></span
+        ></a>
+      </footer>
+    </aside>
+    <div id="veil" data-do="sidebar"></div>
+    <main>
+      <header>
+        <button class="icon open" data-do="sidebar" data-icon="panel" title="展开侧栏"></button>
+        <strong>改唱工作台</strong><span id="saveState" aria-live="polite"></span>
+        <div class="actions">
+          <button class="icon" id="undo" data-do="undo" data-icon="undo" title="撤销 (⌘ Z)" disabled></button>
+          <button
+            class="icon"
+            id="redo"
+            data-do="redo"
+            data-icon="redo"
+            title="重做 (⌘ ⇧ Z)"
+            disabled
+          ></button>
+          <button class="primary export" id="export" data-do="export" data-icon="download" disabled>
+            导出音频
+          </button>
+        </div>
+      </header>
+      <section id="empty" hidden>
+        <img src="/logo.svg" width="64" alt="" />
+        <h1>从一首喜欢的歌开始</h1>
+        <p>导入整首歌或截取片段，自动生成能逐字修改的改唱初稿。</p>
+        <button data-do="import" class="primary" data-icon="plus">导入歌曲</button>
+      </section>
+      <div id="desk" hidden>
+        <section id="arrangement">
+          <section id="player">
+            <div class="metadata">
+              <img id="cover" alt="" />
+              <div class="songInfo">
+                <h1>
+                  <span id="title"></span>
+                  <button class="icon" data-do="rename" title="重命名工程" data-icon="rename"></button>
+                </h1>
+                <div id="sub"></div>
+              </div>
+              <div id="tracks" class="tabs">
+                <button data-track="mix" class="on">改唱</button><button data-track="source">原唱</button
+                ><button data-track="bed">伴奏</button><button data-track="dry">干声</button>
+              </div>
+            </div>
+            <div id="waveArea">
+              <canvas
+                id="waveform"
+                tabindex="0"
+                role="slider"
+                aria-label="播放进度"
+                aria-valuemin="0"
+              ></canvas
+              ><span id="hoverTime" hidden></span>
+            </div>
+            <div id="transport">
+              <div class="time">
+                <span id="elapsed">00:00</span><span class="slash">/</span><span id="duration"></span>
+              </div>
+              <div class="middle">
+                <button class="icon" data-do="prev" data-icon="prev" title="上一句"></button>
+                <button data-do="play" class="round" id="play" title="播放 (空格)" data-icon="play"></button>
+                <button class="icon" data-do="next" data-icon="next" title="下一句"></button>
+              </div>
+              <div class="levels">
+                <button
+                  class="icon"
+                  id="loop"
+                  data-do="loop"
+                  data-icon="loop"
+                  title="循环本句"
+                  aria-pressed="false"
+                ></button>
+                <button class="icon" id="mute" data-do="mute" data-icon="volume" title="静音"></button>
+                <input type="range" min="0" max="100" value="80" id="volume" aria-label="播放音量" />
+              </div>
+            </div>
+          </section>
+          <div class="lyricsHead">
+            <h2>歌词编排</h2>
+            <span id="lineCount"></span>
+            <label>跟随播放 <input type="checkbox" role="switch" id="follow" checked /></label>
+          </div>
+          <div id="lyrics"></div>
+        </section>
+        <aside id="editor">
+          <div class="editorHead">
+            <h2 data-icon="sliders">调音台</h2>
+            <button id="reset" data-do="restore" data-icon="refresh" title="还原整句到自动初稿">
+              还原本句
+            </button>
+            <button
+              class="icon closeEdit"
+              data-do="closeEditor"
+              data-icon="close"
+              title="收起调音台"
+            ></button>
+          </div>
+          <div class="tabs" id="modes">
+            <button data-mode="word" class="on">单字微调</button><button data-mode="line">整句编辑</button>
+          </div>
+          <div id="controls"></div>
+          <div class="preview">
+            <button data-do="listen" id="listen" class="primary" data-icon="play">试听本句</button>
+            <button data-do="draft" id="draft" data-icon="headphone" title="试听修改前的本句">听初稿</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <div id="dropOverlay" hidden>松开以导入歌曲</div>
+    <audio id="audio" preload="auto"></audio>
+    <audio id="sampleAudio"></audio>
+  </body>
+</html>

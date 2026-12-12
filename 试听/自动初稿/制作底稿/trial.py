@@ -15,12 +15,12 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache"
 sys.path[:0] = [str(ROOT.parent / demo / "制作底稿") for demo in ("生日快乐", "中英文双曲")]
 
-from vocal import ix, sr
+from vocal import filt, ix, sr
 
-from sing import edit, sing
+from sing import bed_level, edit, sing
 
 
-def stems(track, start, end):
+def stems(track, start, end, on_window=None):
     import torch
     import torchaudio
 
@@ -47,13 +47,16 @@ def stems(track, start, end):
     vox = np.zeros_like(x)
     music = np.zeros_like(x)
     weight = np.zeros((len(x), 1), "f4")
+    starts = [*range(0, len(x) - win, 5 * sr), len(x) - win]
     with torch.inference_mode():
-        for i in list(range(0, len(x) - win, 5 * sr)) + [len(x) - win]:
+        for index, i in enumerate(starts, 1):
             sl = slice(i, i + win)
             block = model(xx[None, :, sl])[0].numpy() * gain + bias / len(model.sources)
             vox[sl] += w[:, None] * block[v].T
             music[sl] += w[:, None] * sum(y for j, y in enumerate(block) if j != v).T
             weight[sl] += w[:, None]
+            if on_window:
+                on_window(index, len(starts))
     crop = slice(a - left, b - left)
     return vox[crop] / weight[crop], music[crop] / weight[crop]
 
@@ -81,13 +84,56 @@ def loudness_gain(wav):
     return round(min(-14 - level, -1.6 - peak), 2)
 
 
-def save(folder, plan, bed, name):
+def render(plan, bed, mix_path, dry_path, *, original=None, on_window=None):
+    """长曲共用全曲伴奏电平。窗口重叠区只供混响、压限和字头使用，不重复写入。"""
+    frames = len(bed)
+    if frames <= 60 * sr:
+        mix, dry = sing(plan, bed.astype("float64", copy=False))
+        sf.write(mix_path, mix, sr, "PCM_24")
+        sf.write(dry_path, dry, sr, "PCM_24")
+        return
+
+    if "bed_level" not in plan:
+        plan["bed_level"] = bed_level(filt(bed, 27))
+    starts = range(0, frames, 20 * sr)
+    margin = ix(2 * plan["beat"] + 0.75)
+
+    def window(notes, left, right):
+        return [
+            n
+            for n in notes
+            if n["start"] + n["length"] >= left / sr and n["start"] < right / sr
+        ]
+
+    with (
+        sf.SoundFile(mix_path, "w", sr, 2, subtype="PCM_24") as mix,
+        sf.SoundFile(dry_path, "w", sr, 2, subtype="PCM_24") as dry,
+    ):
+        for index, start in enumerate(starts, 1):
+            stop = min(start + starts.step, frames)
+            left, right = max(0, start - margin), min(frames, stop + margin)
+            notes = window(plan["notes"], left, right)
+            if original is not None and notes == window(original["notes"], left, right):
+                # 未编辑的窗口直接复用初稿，改一个字不必重新合成整首歌。
+                music = sf.read(original["mix"], start=start, stop=stop)[0]
+                voice = sf.read(original["dry"], start=start, stop=stop)[0]
+            else:
+                piece = bed[left:right].astype("float64", copy=False)
+                music, voice = sing(dict(plan, notes=notes), piece, offset=left)
+                keep = slice(start - left, stop - left)
+                music, voice = music[keep], voice[keep]
+            mix.write(music)
+            dry.write(voice)
+            if on_window:
+                on_window(index, len(starts))
+
+
+def save(folder, plan, bed, name, on_window=None):
     if len(bed) / sr < plan["notes"][-1]["start"] + plan["notes"][-1]["length"] - 0.001:
         raise ValueError("最后一个字超出了伴奏范围")
-    mix, dry = sing(plan, bed.astype("float64"))
     folder.mkdir(parents=True, exist_ok=False)
-    for title, y, kind in [("混音", mix, "PCM_24"), ("干声", dry, "PCM_24"), ("伴奏", bed, "FLOAT")]:
-        sf.write(folder / (title + ".wav"), y, sr, kind)
+    render(plan, bed, folder / "混音.wav", folder / "干声.wav", on_window=on_window)
+    sf.write(folder / "伴奏.wav", bed, sr, "FLOAT")
     if "mp3_gain_db" not in plan:
         plan["mp3_gain_db"] = loudness_gain(folder / "混音.wav")
     subprocess.run(
@@ -145,6 +191,25 @@ def save(folder, plan, bed, name):
     )
 
 
+def generate(song, language, start, end, output, model, progress=print, on_window=None):
+    """命令行和工作台使用相同的识别、编排与导出流程。"""
+    from arrange import score
+    from transcribe import Game, melody
+
+    progress("分离原唱和伴奏")
+    vox, bed = stems(song, start, end, on_window)
+    progress("识别主唱旋律")
+    mono = vox.astype("float64").mean(axis=1)
+    raw = melody(Game(model), mono, language, on_window)
+    progress("编排台词和声线")
+    plan = score(raw, mono, bed.astype("float64"))
+    plan["source"] = dict(file=song.name, start=start, end=end, language=language)
+    progress("合成改唱和分轨")
+    save(output, plan, bed, "自动初稿", on_window)
+    (output / "识别音符.json").write_text(json.dumps(raw, indent=2) + "\n")
+    sf.write(output / "分离原唱.wav", vox, sr, "FLOAT")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     commands = p.add_subparsers(dest="action", required=True)
@@ -163,19 +228,7 @@ def main():
     if a.output.exists():
         p.error("请指定不存在的新目录，保留之前的版本")
     if a.action == "make":
-        from arrange import score
-        from transcribe import Game, melody
-
-        print("分离原唱和伴奏", flush=True)
-        vox, bed = stems(a.song, a.start, a.end)
-        print("自动识别、排词和试唱", flush=True)
-        mono = vox.astype("float64").mean(axis=1)
-        raw = melody(Game(a.model), mono, a.language)
-        plan = score(raw, mono, bed.astype("float64"))
-        plan["source"] = dict(file=a.song.name, start=a.start, end=a.end, language=a.language)
-        save(a.output, plan, bed, "自动初稿")
-        (a.output / "识别音符.json").write_text(json.dumps(raw, indent=2) + "\n")
-        sf.write(a.output / "分离原唱.wav", vox, sr, "FLOAT")
+        generate(a.song, a.language, a.start, a.end, a.output, a.model, lambda msg: print(msg, flush=True))
     else:
         plan = json.loads((a.base / "工程.json").read_text())
         bed, rate = sf.read(a.base / "伴奏.wav")

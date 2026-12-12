@@ -76,8 +76,9 @@ def delay(x,pairs):
         j=ix(t)
         out[j:]+=band[:-j,::-1]*g*np.array([1-p,1+p])
     return out
-def busadd(x,t,y,vol,pan):
-    i=ix(t);l=max(0,-i);r=min(len(x)-i,len(y))
+def busadd(x,t,y,vol,pan,*,offset=0):
+    # 先在全曲时间轴上取整，再减去窗口的采样偏移，避免字头错开一帧。
+    i=ix(t)-offset;l=max(0,-i);r=min(len(x)-i,len(y))
     x[i+l:i+r]+=y[l:r,None]*vol*np.sqrt([1-pan,1+pan])
 def rmsenv(x):
     env=np.mean(x*x,axis=1)

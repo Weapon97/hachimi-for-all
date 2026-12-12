@@ -29,6 +29,13 @@ def letter(n):
     raise ValueError(f"{n['role']} 没有可用的「{n['word']}」")
 
 
+def samples_for(w):
+    candidates = {name_for(w, p, d)[0] for p in range(48, 78) for d in (0.15, 0.4)}
+    if w == "B":
+        candidates.update(("bo#F4", "boG4"))
+    return sorted(candidates)
+
+
 def edit(plan, changes):
     """按从 1 开始的字序定位。只改指定的字；其他起点不随时长顺延。"""
     for change in changes:
@@ -56,9 +63,7 @@ def edit(plan, changes):
         w = letter(n)
         if {"word", "role"} & opts.keys() and "sample" not in opts:
             n["sample"] = name_for(w, n["pitch"], n["length"])[0]
-        candidates = {name_for(w, p, d)[0] for p in range(48, 78) for d in (0.15, 0.4)}
-        if w == "B":
-            candidates.update(("bo#F4", "boG4"))
+        candidates = samples_for(w)
         if n["sample"] not in candidates:
             raise ValueError(f"「{n['word']}」没有这条采样。可用：{sorted(candidates)}")
         if (
@@ -90,7 +95,7 @@ def make_note(n):
     return y, lead
 
 
-def sing(plan, bed):
+def sing(plan, bed, *, offset=0):
     dry = np.zeros_like(bed)
     wide = np.zeros_like(bed)
     notes = plan["notes"]
@@ -107,11 +112,11 @@ def sing(plan, bed):
         t = n["start"] - pre
         env = 1 - 0.145 * smooth((tt(len(y)) - pre - 0.038) / max(0.08, dur - 0.03))
         y = y * env
-        busadd(dry, t, y, vol, pan)
+        busadd(dry, t, y, vol, pan, offset=offset)
         if n["tail"] or dur > 0.35:
             for side in (-1, 1):
                 yr = np.interp(np.arange(len(y)) * (1 + side * 0.005), np.arange(len(y)), y)
-                busadd(wide, t + 0.023 + side * 0.005, yr, vol * 0.178, side * 0.81)
+                busadd(wide, t + 0.023 + side * 0.005, yr, vol * 0.178, side * 0.81, offset=offset)
     beat = plan["beat"]
     body = np.tanh((dry + wide) * 1.45) * 0.78
     body -= 0.128 * filt(body, (2310, 5320), "bandpass")
@@ -121,7 +126,9 @@ def sing(plan, bed):
     gate = ndimage.uniform_filter1d(np.minimum(1, rmsenv(dry) / 0.096), ix(0.089))[:, None]
     b = filt(bed, 27)
     # 用伴奏的常态电平确定声乐位置，避免低音强的曲子把人声压没。
-    ref = np.percentile(rmsenv(b)[::441], 66)
+    ref = plan.get("bed_level")
+    if ref is None:
+        ref = bed_level(b)
     b -= gate * 0.176 * filt(b, [410, 3700], "bandpass")
     b *= 0.151 / ref
     z = b + 0.828 * wet
@@ -131,3 +138,7 @@ def sing(plan, bed):
     t = tt(len(z))
     edge = (smooth(t / 0.075) * smooth((t[-1] - t) / 0.164))[:, None]
     return z * edge, dry
+
+
+def bed_level(filtered):
+    return float(np.percentile(rmsenv(filtered)[::441], 66))

@@ -54,12 +54,13 @@ class Game:
         return result
 
 
-def melody(model, vocals, language):
+def melody(model, vocals, language, on_window=None):
     # 窗口两侧提供上下文，仅保留中间的预测；缝隙两侧只取一次。
     sr = model.config["samplerate"]
     limit = len(vocals) / sr
     found = []
-    for start in np.arange(0, limit, 10.0):
+    starts = np.arange(0, limit, 10.0)
+    for index, start in enumerate(starts, 1):
         lo = max(0, start - 2.5)
         hi = min(limit, start + 12.5)
         clip = vocals[round(lo * sr) : round(hi * sr)]
@@ -67,4 +68,6 @@ def melody(model, vocals, language):
             center = (onset + end) / 2 + lo
             if start <= center < start + 10:
                 found.append([round(onset + lo, 3), round(end + lo, 3), note])
+        if on_window:
+            on_window(index, len(starts))
     return found

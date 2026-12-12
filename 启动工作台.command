@@ -3,12 +3,6 @@ set -e
 cd "$(dirname "$0")"
 export PATH="$PWD/.tmp/uv:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
 
-url=http://127.0.0.1:8766
-if curl --noproxy '*' -fs --max-time 3 "$url/api/library" | grep -q '"voices":'; then
-  if command -v open >/dev/null; then open "$url/"; else echo "$url/"; fi
-  exit 0
-fi
-
 if [ ! -x .venv/bin/python ]; then
   if ! command -v uv >/dev/null && ! command -v python3.12 >/dev/null; then
     printf '需要 Python 3.12。是否从 astral.sh 安装项目专用的 uv 来获取 Python？[y/N] '

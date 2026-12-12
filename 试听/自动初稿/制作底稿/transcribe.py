@@ -10,7 +10,7 @@ import onnxruntime as ort
 class Game:
     def __init__(self, root):
         root = Path(root)
-        self.config = json.loads((root / "config.json").read_text())
+        self.config = json.loads((root / "config.json").read_text(encoding="utf-8"))
         # GAME 的分段器含 RandomUniformLike；在创建会话前固定初始采样。
         ort.set_seed(7)
         opts = ort.SessionOptions()

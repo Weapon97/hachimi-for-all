@@ -160,6 +160,12 @@ function exportAudio(p) {
         btn.disabled = true
         btn.innerHTML = icon('spin') + '正在导出…'
         try {
+          if (window.hachimiDesktop) {
+            const result = await api('export/' + p.id + '/' + type + '?v=' + p.version, {})
+            modal.close()
+            toast('已保存到「下载/人人哈吉米」：' + result.name)
+            return
+          }
           const response = await fetch(media(p, type) + '&download=1')
           if (!response.ok) throw new Error((await response.json()).error)
           const href = URL.createObjectURL(await response.blob())
@@ -194,7 +200,7 @@ function help() {
   <p><b>把「曼」拖长</b><br>点歌词里的「曼」，拖动字长。如果空隙不够，会借用同一句下一个字的时长，不会挤到下一句。点「试听本句」听效果。</p>
   <p><b>给整句换词</b><br>点歌词左边的角色头像，选择声线。整句编辑还能自由组合音源里已有的字。高低主要调音高，厚薄主要调音色。</p>
   <p><b>让自己的录音唱</b><br>点「添加声音」，截一个字，先听原声，再试唱。给它起个角色名、填上对应的字。想让同一个角色多唱几个字，保存时用同一个角色名。</p>
-  <p><b>保留喜欢的版本</b><br>每次修改自动保存在本机，点击锁形图标可保护这一句。可以随时撤销或听初稿。导出音频会下载到浏览器的下载目录。</p><button class="primary" data-dismiss>回到工作台</button>`,
+  <p><b>保留喜欢的版本</b><br>每次修改自动保存在本机，点击锁形图标可保护这一句。可以随时撤销或听初稿。导出的文件会保存到${window.hachimiDesktop ? '「下载/人人哈吉米」' : '浏览器的下载目录'}。</p><button class="primary" data-dismiss>回到工作台</button>`,
   )
 }
 function keys() {

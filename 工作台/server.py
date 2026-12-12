@@ -2,17 +2,21 @@
 
 import argparse
 import csv
+import errno
 import io
 import json
 import logging
 import mimetypes
 import os
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import webbrowser
 from functools import lru_cache
+from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
@@ -20,9 +24,15 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 import numpy as np
 import prepare
 import soundfile as sf
+import storage
 import studio
+from filelock import FileLock
 
 logger = logging.getLogger(__name__)
+PROTOCOL = "hachimi-studio/1"
+# Windows 可能从注册表把 .js 解析成 text/plain，WebView 会拒绝加载模块。
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("audio/wav", ".wav")
 WEB = Path(__file__).with_name("web")
 EXPORTS = {
     "mp3": "改唱.mp3",
@@ -49,6 +59,46 @@ def samples():
             "hz": info.get("FRQ 平均基频 Hz", ""),
         }
     return result
+
+
+def desktop_export(key, track, version):
+    """WebView 不依赖浏览器的 blob 下载器；只能向下载目录导出已有工程。"""
+    if track not in EXPORTS:
+        raise ValueError("未知导出格式")
+    with studio.AUDIO_LOCK:
+        project = studio.Project(key)
+        if version != project.state["version"]:
+            raise studio.Conflict("工程已更新，请刷新后再导出")
+        if track == "plan":
+            data = json.dumps(project.plan(), ensure_ascii=False, indent=2, allow_nan=False)
+            source = io.BytesIO(data.encode("utf-8"))
+        else:
+            source = project.audio(track).open("rb")
+    with source:
+        folder = Path.home() / "Downloads" / "人人哈吉米"
+        folder.mkdir(parents=True, exist_ok=True)
+        title = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", project.current["title"]).strip(". ")[:60]
+        stem = f"{title}-{Path(EXPORTS[track]).stem}"
+        suffix = Path(EXPORTS[track]).suffix
+        for i in range(1, 10001):
+            dest = folder / (stem + (f" ({i})" if i > 1 else "") + suffix)
+            try:
+                output = dest.open("xb")
+            except FileExistsError:
+                continue
+            try:
+                with output:
+                    shutil.copyfileobj(source, output)
+            except OSError:
+                dest.unlink(missing_ok=True)
+                raise
+            return dest.name
+        raise ValueError("同名文件过多，请换个工程名后再导出")
+
+
+class LocalServer(ThreadingHTTPServer):
+    # Windows 的 SO_REUSEADDR 可能允许两个进程同时监听相同端口。
+    allow_reuse_address = sys.platform != "win32"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -249,12 +299,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self.prepare_resources(parts[-1], length)
             if parts == ["api", "import"]:
                 return self.upload(q, length)
+            if parts[:2] == ["api", "export"] and len(parts) == 4:
+                name = desktop_export(parts[2], parts[3], int(q["v"][0]))
+                return self.send_json({"name": name})
             if parts[:2] == ["api", "change"] and len(parts) == 3 and 0 < length < 65536:
                 data = json.loads(self.rfile.read(length))
                 with studio.STATE_LOCK:
                     return self.send_json(studio.Project(parts[2]).apply(data))
             raise ValueError("无法保存这次修改")
         match parts:
+            case ["api", "health"]:
+                self.send_json({"service": PROTOCOL})
             case ["api", "library"]:
                 setup = prepare.status()
                 self.send_json(
@@ -313,17 +368,77 @@ class Handler(BaseHTTPRequestHandler):
     do_POST = do_GET
 
 
-if __name__ == "__main__":
+def running(port):
+    conn = HTTPConnection("127.0.0.1", port, timeout=2)
+    try:
+        conn.request("GET", "/api/health")
+        response = conn.getresponse()
+        return response.status == 200 and json.loads(response.read(256)) == {"service": PROTOCOL}
+    except (OSError, HTTPException, ValueError):
+        return False
+    finally:
+        conn.close()
+
+
+def acquire_engine(requested):
+    """同一数据目录只启动一份引擎，浏览器和客户端可同时打开。"""
+    storage.DATA.mkdir(parents=True, exist_ok=True)
+    record = storage.DATA / "engine.port"
+    with FileLock(storage.DATA / "startup.lock"):
+        try:
+            previous = int(record.read_text(encoding="ascii"))
+        except (FileNotFoundError, ValueError):
+            previous = 0
+        if 0 < previous <= 65535 and running(previous):
+            if requested and requested != previous:
+                raise ValueError(f"当前工作台已在端口 {previous} 运行")
+            return None, previous
+        port = requested if requested is not None else (previous if 1024 <= previous <= 65535 else 8766)
+        try:
+            server = LocalServer(("127.0.0.1", port), Handler)
+        except OSError as e:
+            if requested is not None or e.errno not in (errno.EADDRINUSE, errno.EACCES):
+                raise
+            server = LocalServer(("127.0.0.1", 0), Handler)
+        storage.import_legacy()
+        record.write_text(str(server.server_port), encoding="ascii")
+        return server, server.server_port
+
+
+def watch_desktop(http):
+    # 关闭窗口或父进程异常退出时收到 EOF，停止接收新任务。
+    sys.stdin.buffer.read()
+    http.shutdown()
+
+
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--open", action="store_true", help="启动后打开默认浏览器")
-    parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--desktop", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--port", type=int)
     args = parser.parse_args()
-    with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as http:
-        url = f"http://127.0.0.1:{http.server_port}/"
+    try:
+        server, port = acquire_engine(args.port)
+    except (OSError, ValueError) as e:
+        parser.error(str(e))
+    url = f"http://127.0.0.1:{port}/"
+    if args.desktop:
+        print("HACHIMI-READY" if server else "HACHIMI-ATTACHED", port, flush=True)
+    else:
         print("人人哈吉米 · " + url, flush=True)
-        if args.open:
-            threading.Timer(0.25, webbrowser.open, args=(url,)).start()
+    if args.open:
+        webbrowser.open(url)
+    if server is None:
+        return
+    with server as http:
+        if args.desktop:
+            http.daemon_threads = False
+            threading.Thread(target=watch_desktop, args=(http,), daemon=True).start()
         try:
             http.serve_forever()
         except KeyboardInterrupt:
             pass
+
+
+if __name__ == "__main__":
+    main()

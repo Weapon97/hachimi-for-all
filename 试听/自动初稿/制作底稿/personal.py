@@ -11,9 +11,9 @@ import numpy as np
 import pyworld as pw
 import soundfile as sf
 from scipy.ndimage import uniform_filter1d
-from vocal import filt, hz, ix, rms, smooth, sr
+from vocal import data_root, filt, hz, ix, rms, smooth, sr
 
-BANK = Path(__file__).resolve().parents[3] / "本地制作" / "个人音源"
+BANK = data_root / "本地制作" / "个人音源"
 STEP = 0.005
 
 

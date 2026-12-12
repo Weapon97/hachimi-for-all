@@ -1,0 +1,21 @@
+[package]
+name = "hachimi-for-all"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "hachimi-for-all"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+open = "5"
+serde_json = "1"
+
+[profile.release]
+strip = true

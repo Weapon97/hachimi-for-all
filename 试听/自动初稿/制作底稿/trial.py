@@ -11,12 +11,25 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-ROOT = Path(__file__).resolve().parent.parent
-CACHE = ROOT / ".cache"
-sys.path[:0] = [str(ROOT.parent / demo / "制作底稿") for demo in ("生日快乐", "中英文双曲")]
+if not getattr(sys, "frozen", False):
+    root = Path(__file__).resolve().parents[2]
+    sys.path[:0] = [str(root / demo / "制作底稿") for demo in ("生日快乐", "中英文双曲")]
 
 from sing import bed_level, edit, sing
-from vocal import filt, ix, sr
+from vocal import data_root, filt, ix, sr
+
+CACHE = data_root / "试听/自动初稿/.cache"
+FFMPEG = (
+    str(Path(sys._MEIPASS) / ("ffmpeg.exe" if sys.platform == "win32" else "ffmpeg"))
+    if getattr(sys, "frozen", False)
+    else "ffmpeg"
+)
+
+
+def ffmpeg(args, *, check, **options):
+    if sys.platform == "win32":
+        options["creationflags"] = subprocess.CREATE_NO_WINDOW
+    return subprocess.run([FFMPEG, *args], check=check, **options)
 
 
 def stems(track, start, end, on_window=None):
@@ -61,9 +74,8 @@ def stems(track, start, end, on_window=None):
 
 
 def loudness_gain(wav):
-    stats = subprocess.run(
+    stats = ffmpeg(
         [
-            "ffmpeg",
             "-nostdin",
             "-hide_banner",
             "-i",
@@ -76,7 +88,8 @@ def loudness_gain(wav):
         ],
         capture_output=True,
         check=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
     ).stderr
     level = float(re.findall(r"I:\s*(-?[\d.]+) LUFS", stats)[-1])
     peak = float(re.findall(r"Peak:\s*(-?[\d.]+) dBFS", stats)[-1])
@@ -98,11 +111,7 @@ def render(plan, bed, mix_path, dry_path, *, original=None, on_window=None):
     margin = ix(2 * plan["beat"] + 0.75)
 
     def window(notes, left, right):
-        return [
-            n
-            for n in notes
-            if n["start"] + n["length"] >= left / sr and n["start"] < right / sr
-        ]
+        return [n for n in notes if n["start"] + n["length"] >= left / sr and n["start"] < right / sr]
 
     with (
         sf.SoundFile(mix_path, "w", sr, 2, subtype="PCM_24") as mix,
@@ -135,9 +144,8 @@ def save(folder, plan, bed, name, on_window=None):
     sf.write(folder / "伴奏.wav", bed, sr, "FLOAT")
     if "mp3_gain_db" not in plan:
         plan["mp3_gain_db"] = loudness_gain(folder / "混音.wav")
-    subprocess.run(
+    ffmpeg(
         [
-            "ffmpeg",
             "-nostdin",
             "-loglevel",
             "error",
@@ -233,13 +241,15 @@ def main():
     if a.output.exists():
         p.error("请指定不存在的新目录，保留之前的版本")
     if a.action == "make":
-        generate(a.song, a.language, a.start, a.end, a.output, a.model, lambda msg: print(msg, flush=True))
+        generate(
+            a.song, a.language, a.start, a.end, a.output, a.model, lambda msg: print(msg, flush=True)
+        )
     else:
-        plan = json.loads((a.base / "工程.json").read_text())
+        plan = json.loads((a.base / "工程.json").read_text(encoding="utf-8"))
         bed, rate = sf.read(a.base / "伴奏.wav")
         if rate != sr or bed.ndim != 2 or bed.shape[1] != 2:
             raise ValueError("请使用原工程的双声道伴奏")
-        changes = json.loads(a.changes.read_text())
+        changes = json.loads(a.changes.read_text(encoding="utf-8"))
         edit(plan, changes)
         save(a.output, plan, bed, "修改版")
         (a.output / "本次修改.json").write_text(json.dumps(changes, ensure_ascii=False, indent=2) + "\n")

@@ -3,6 +3,7 @@
 import copy
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -15,11 +16,14 @@ from uuid import uuid4
 
 import numpy as np
 import soundfile as sf
+from storage import DATA, FROZEN, ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
-DEMOS = ROOT / "试听" / "自动初稿"
-LOCAL = ROOT / "本地制作" / "工作台"
-sys.path.insert(0, str(DEMOS / "制作底稿"))
+DEMOS = DATA / "试听" / "自动初稿"
+LOCAL = DATA / "本地制作" / "工作台"
+# 底稿单独运行时仍默认读取仓库内的素材。工作台只从代码目录载入模块。
+os.environ["HACHIMI_DATA_DIR"] = str(DATA)
+if not FROZEN:
+    sys.path.insert(0, str(ROOT / "试听/自动初稿/制作底稿"))
 
 # trial 先设置生日快乐、中英文双曲两个底稿的模块路径。
 import trial
@@ -66,7 +70,8 @@ def catalog(*, classic=True):
             role = roles[name_for(key, 65, 0.25)[1]]
             choices[role][char] = sing.samples_for(key)
         presets = {
-            roles[k]: ["".join(glyph[c] for c in s) for s in patterns] for k, patterns in PATTERNS.items()
+            roles[k]: ["".join(glyph[c] for c in s) for s in patterns]
+            for k, patterns in PATTERNS.items()
         }
         presets["拼字"] = ["火力全开"]
     custom = personal.voices()
@@ -328,12 +333,16 @@ class Project:
                 (tmp / mix.name).replace(mix)
             for file in cache.iterdir():
                 if file not in (mix, dry) and re.fullmatch(r"\d+(?:-(?:mix|dry)\.wav|\.mp3)", file.name):
-                    file.unlink()
+                    try:
+                        file.unlink()
+                    except PermissionError:
+                        # Windows 上播放器仍可能占用上一版音频，下次渲染再清理。
+                        if sys.platform != "win32":
+                            raise
         if track == "mp3" and not output.exists():
             gain = trial.loudness_gain(mix)
-            subprocess.run(
+            trial.ffmpeg(
                 [
-                    "ffmpeg",
                     "-nostdin",
                     "-v",
                     "error",
@@ -353,9 +362,8 @@ class Project:
 def decode_voice(source, target):
     """在本机统一解码，包括浏览器不一定能直接播放的 M4A。"""
     try:
-        subprocess.run(
+        trial.ffmpeg(
             [
-                "ffmpeg",
                 "-nostdin",
                 "-v",
                 "error",
@@ -402,9 +410,8 @@ def create(source, name, lang, start, end, notify, on_window=None, *, voice=None
     with tempfile.TemporaryDirectory(dir=LOCAL) as folder:
         tmp = Path(folder)
         clip = tmp / "原曲.wav"
-        subprocess.run(
+        trial.ffmpeg(
             [
-                "ffmpeg",
                 "-nostdin",
                 "-v",
                 "error",

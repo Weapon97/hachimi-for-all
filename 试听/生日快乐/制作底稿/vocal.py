@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 from scipy import signal, ndimage
 from pathlib import Path
@@ -7,8 +9,9 @@ from functools import lru_cache
 from math import pi
 from struct import unpack_from
 
-# 所有试听入口共用这一份音源；从脚本位置定位，不依赖启动目录。
-bank = Path(__file__).resolve().parents[3] / '音源库' / '原始音源' / 'ha ji mi'
+# 独立试唱默认沿用原目录；工作台从共享数据目录读取。
+data_root = Path(os.environ['HACHIMI_DATA_DIR']) if 'HACHIMI_DATA_DIR' in os.environ else Path(__file__).resolve().parents[3]
+bank = data_root / '音源库' / '原始音源' / 'ha ji mi'
 sr=44100
 bpm=114
 beat=60/bpm

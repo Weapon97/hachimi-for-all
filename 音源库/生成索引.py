@@ -1,13 +1,14 @@
 """扫描当前试唱音源，为实际存在的 WAV 生成本地索引。"""
 
 import csv
+import sys
 from collections import defaultdict
 from pathlib import Path
 from struct import iter_unpack, unpack_from
 
 import soundfile as sf
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(sys._MEIPASS) / "音源库" if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 
 
 def used_samples():

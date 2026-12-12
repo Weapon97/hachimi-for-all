@@ -13,7 +13,7 @@ import studio
 sys.path.insert(0, str(studio.ROOT / "音源库"))
 import 生成索引
 
-INDEX = 生成索引.ROOT / "音源索引" / "ha ji mi.csv"
+INDEX = studio.DATA / "音源库/音源索引/ha ji mi.csv"
 BANK = studio.vocal.bank
 CACHE = studio.trial.CACHE
 GAME = studio.MODEL
@@ -49,7 +49,7 @@ def status():
         "bank": bank_ready(),
         "game": all((GAME / f).is_file() and (GAME / f).stat().st_size for f in GAME_FILES),
         "demucs": demucs_ready(),
-        "ffmpeg": bool(shutil.which("ffmpeg")),
+        "ffmpeg": bool(shutil.which(studio.trial.FFMPEG)),
     }
 
 

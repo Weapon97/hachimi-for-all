@@ -4,7 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    # 仅影响分支推送；版本标签始终从对应提交重新构建。
+    paths-ignore: ['**.md', 'docs/**', '.github/**']
 
 permissions:
   contents: read
@@ -58,18 +60,35 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  draft:
+  release:
     needs: desktop
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release version
+        run: |
+          version=$(jq -er '.version' src-tauri/tauri.conf.json)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match desktop version $version"
+            exit 1
+          fi
       - uses: actions/download-artifact@v4
         with:
+          pattern: hachimi-*
           path: installers
           merge-multiple: true
-      - name: Create draft for manual review
+      - name: Publish both installers to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "人人哈吉米 $GITHUB_REF_NAME" --generate-notes
+        run: |
+          mv installers/*.exe Hachimi-for-All-Windows-x64.exe
+          mv installers/*.dmg Hachimi-for-All-macOS-arm64.dmg
+          gh release create "$GITHUB_REF_NAME" --verify-tag --notes-from-tag \
+            --title "人人哈吉米 $GITHUB_REF_NAME" \
+            Hachimi-for-All-Windows-x64.exe Hachimi-for-All-macOS-arm64.dmg

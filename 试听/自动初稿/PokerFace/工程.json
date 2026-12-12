@@ -1,0 +1,2019 @@
+{
+  "beat": 0.504,
+  "notes": [
+    {
+      "phrase": 1,
+      "start": 1.074,
+      "length": 0.2436,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "ha#C5",
+      "pitch": 75,
+      "source_pitch": 62.837,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false,
+      "curve": [
+        [
+          0.0,
+          1.046
+        ],
+        [
+          0.091,
+          0.928
+        ],
+        [
+          0.182,
+          0.315
+        ],
+        [
+          0.273,
+          -0.427
+        ],
+        [
+          0.364,
+          -0.174
+        ],
+        [
+          0.455,
+          0.0
+        ],
+        [
+          0.545,
+          0.403
+        ],
+        [
+          0.636,
+          0.564
+        ],
+        [
+          0.727,
+          0.57
+        ],
+        [
+          0.818,
+          0.557
+        ],
+        [
+          0.909,
+          0.554
+        ],
+        [
+          1.0,
+          0.554
+        ]
+      ]
+    },
+    {
+      "phrase": 1,
+      "start": 1.364,
+      "length": 0.491,
+      "word": "基",
+      "role": "哈基米",
+      "sample": "ji3",
+      "pitch": 74,
+      "source_pitch": 61.921,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false,
+      "curve": [
+        [
+          0.0,
+          -0.712
+        ],
+        [
+          0.091,
+          -0.783
+        ],
+        [
+          0.182,
+          -0.797
+        ],
+        [
+          0.273,
+          0.042
+        ],
+        [
+          0.364,
+          0.2
+        ],
+        [
+          0.455,
+          -0.169
+        ],
+        [
+          0.545,
+          0.0
+        ],
+        [
+          0.636,
+          -0.172
+        ],
+        [
+          0.727,
+          0.254
+        ],
+        [
+          0.818,
+          0.271
+        ],
+        [
+          0.909,
+          0.232
+        ],
+        [
+          1.0,
+          0.231
+        ]
+      ]
+    },
+    {
+      "phrase": 1,
+      "start": 1.924,
+      "length": 0.1512,
+      "word": "米",
+      "role": "哈基米",
+      "sample": "mi#G4",
+      "pitch": 71,
+      "source_pitch": 58.533,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 1,
+      "start": 2.104,
+      "length": 0.1848,
+      "word": "曼",
+      "role": "哈基米",
+      "sample": "manB4",
+      "pitch": 71,
+      "source_pitch": 59.139,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 1,
+      "start": 2.324,
+      "length": 0.671,
+      "word": "波",
+      "role": "哈基米",
+      "sample": "bo",
+      "pitch": 68,
+      "source_pitch": 56.047,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true,
+      "curve": [
+        [
+          0.0,
+          0.585
+        ],
+        [
+          0.091,
+          0.419
+        ],
+        [
+          0.182,
+          -0.078
+        ],
+        [
+          0.273,
+          0.546
+        ],
+        [
+          0.364,
+          0.173
+        ],
+        [
+          0.455,
+          -0.152
+        ],
+        [
+          0.545,
+          -0.11
+        ],
+        [
+          0.636,
+          0.0
+        ],
+        [
+          0.727,
+          0.275
+        ],
+        [
+          0.818,
+          0.457
+        ],
+        [
+          0.909,
+          0.444
+        ],
+        [
+          1.0,
+          0.696
+        ]
+      ]
+    },
+    {
+      "phrase": 2,
+      "start": 3.064,
+      "length": 0.2604,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "ha#D4",
+      "pitch": 63,
+      "source_pitch": 62.51,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false,
+      "curve": [
+        [
+          0.0,
+          0.974
+        ],
+        [
+          0.091,
+          0.969
+        ],
+        [
+          0.182,
+          0.744
+        ],
+        [
+          0.273,
+          0.0
+        ],
+        [
+          0.364,
+          -0.068
+        ],
+        [
+          0.455,
+          0.031
+        ],
+        [
+          0.545,
+          0.492
+        ],
+        [
+          0.636,
+          -0.059
+        ],
+        [
+          0.727,
+          -0.159
+        ],
+        [
+          0.818,
+          -0.088
+        ],
+        [
+          0.909,
+          0.189
+        ],
+        [
+          1.0,
+          0.654
+        ]
+      ]
+    },
+    {
+      "phrase": 2,
+      "start": 3.374,
+      "length": 0.2184,
+      "word": "基",
+      "role": "哈基米",
+      "sample": "jiD4",
+      "pitch": 61,
+      "source_pitch": 61.49,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 2,
+      "start": 3.634,
+      "length": 0.381,
+      "word": "米",
+      "role": "哈基米",
+      "sample": "miC4(2)",
+      "pitch": 63,
+      "source_pitch": 62.899,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false,
+      "curve": [
+        [
+          0.0,
+          1.384
+        ],
+        [
+          0.091,
+          0.974
+        ],
+        [
+          0.182,
+          0.58
+        ],
+        [
+          0.273,
+          0.486
+        ],
+        [
+          0.364,
+          0.348
+        ],
+        [
+          0.455,
+          0.0
+        ],
+        [
+          0.545,
+          -0.098
+        ],
+        [
+          0.636,
+          -0.22
+        ],
+        [
+          0.727,
+          -0.634
+        ],
+        [
+          0.818,
+          -0.628
+        ],
+        [
+          0.909,
+          -0.062
+        ],
+        [
+          1.0,
+          0.86
+        ]
+      ]
+    },
+    {
+      "phrase": 2,
+      "start": 4.084,
+      "length": 0.2268,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "haG4",
+      "pitch": 66,
+      "source_pitch": 54.449,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 2,
+      "start": 4.354,
+      "length": 0.2016,
+      "word": "基",
+      "role": "哈基米",
+      "sample": "ji#G4",
+      "pitch": 68,
+      "source_pitch": 55.584,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 2,
+      "start": 4.594,
+      "length": 0.21,
+      "word": "米",
+      "role": "哈基米",
+      "sample": "mi#G4",
+      "pitch": 70,
+      "source_pitch": 58.453,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true
+    },
+    {
+      "phrase": 3,
+      "start": 4.844,
+      "length": 0.21,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 71,
+      "source_pitch": 58.834,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 3,
+      "start": 5.094,
+      "length": 0.1848,
+      "word": "咚",
+      "role": "叮咚鸡",
+      "sample": "ddjdong",
+      "pitch": 71,
+      "source_pitch": 58.593,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 3,
+      "start": 5.314,
+      "length": 0.721,
+      "word": "鸡",
+      "role": "叮咚鸡",
+      "sample": "ddjji2",
+      "pitch": 71,
+      "source_pitch": 58.569,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false,
+      "curve": [
+        [
+          0.0,
+          -0.779
+        ],
+        [
+          0.091,
+          -0.591
+        ],
+        [
+          0.182,
+          0.013
+        ],
+        [
+          0.273,
+          0.0
+        ],
+        [
+          0.364,
+          0.308
+        ],
+        [
+          0.455,
+          0.104
+        ],
+        [
+          0.545,
+          -0.238
+        ],
+        [
+          0.636,
+          -0.177
+        ],
+        [
+          0.727,
+          -0.786
+        ],
+        [
+          0.818,
+          -0.919
+        ],
+        [
+          0.909,
+          -0.904
+        ],
+        [
+          1.0,
+          -0.903
+        ]
+      ]
+    },
+    {
+      "phrase": 3,
+      "start": 6.104,
+      "length": 0.2184,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 71,
+      "source_pitch": 58.675,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 3,
+      "start": 6.364,
+      "length": 0.1932,
+      "word": "咚",
+      "role": "叮咚鸡",
+      "sample": "ddjdong",
+      "pitch": 71,
+      "source_pitch": 58.584,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 3,
+      "start": 6.594,
+      "length": 0.2352,
+      "word": "鸡",
+      "role": "叮咚鸡",
+      "sample": "ddjji2",
+      "pitch": 71,
+      "source_pitch": 58.814,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true
+    },
+    {
+      "phrase": 4,
+      "start": 6.874,
+      "length": 0.1848,
+      "word": "大",
+      "role": "大狗",
+      "sample": "ddjda",
+      "pitch": 59,
+      "source_pitch": 58.883,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 4,
+      "start": 7.094,
+      "length": 0.451,
+      "word": "狗",
+      "role": "大狗",
+      "sample": "ddjgou",
+      "pitch": 58,
+      "source_pitch": 58.441,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true,
+      "curve": [
+        [
+          0.0,
+          -1.066
+        ],
+        [
+          0.091,
+          -0.674
+        ],
+        [
+          0.182,
+          -0.568
+        ],
+        [
+          0.273,
+          -0.46
+        ],
+        [
+          0.364,
+          0.015
+        ],
+        [
+          0.455,
+          0.05
+        ],
+        [
+          0.545,
+          -0.282
+        ],
+        [
+          0.636,
+          0.0
+        ],
+        [
+          0.727,
+          -0.058
+        ],
+        [
+          0.818,
+          -1.239
+        ],
+        [
+          0.909,
+          -1.341
+        ],
+        [
+          1.0,
+          0.092
+        ]
+      ]
+    },
+    {
+      "phrase": 5,
+      "start": 8.634,
+      "length": 0.2604,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "haB4",
+      "pitch": 71,
+      "source_pitch": 71.039,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 5,
+      "start": 8.944,
+      "length": 0.168,
+      "word": "基",
+      "role": "哈基米",
+      "sample": "ji",
+      "pitch": 70,
+      "source_pitch": 58.08,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 5,
+      "start": 9.144,
+      "length": 0.431,
+      "word": "米",
+      "role": "哈基米",
+      "sample": "mi#G4(2)",
+      "pitch": 66,
+      "source_pitch": 65.969,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false,
+      "curve": [
+        [
+          0.0,
+          -0.437
+        ],
+        [
+          0.091,
+          0.081
+        ],
+        [
+          0.182,
+          0.055
+        ],
+        [
+          0.273,
+          -0.219
+        ],
+        [
+          0.364,
+          0.292
+        ],
+        [
+          0.455,
+          0.252
+        ],
+        [
+          0.545,
+          -0.028
+        ],
+        [
+          0.636,
+          0.0
+        ],
+        [
+          0.727,
+          0.247
+        ],
+        [
+          0.818,
+          0.209
+        ],
+        [
+          0.909,
+          -0.154
+        ],
+        [
+          1.0,
+          -0.155
+        ]
+      ]
+    },
+    {
+      "phrase": 5,
+      "start": 9.644,
+      "length": 0.2604,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "haB4",
+      "pitch": 71,
+      "source_pitch": 71.014,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 5,
+      "start": 9.954,
+      "length": 0.1764,
+      "word": "基",
+      "role": "哈基米",
+      "sample": "ji",
+      "pitch": 70,
+      "source_pitch": 70.001,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 5,
+      "start": 10.164,
+      "length": 0.2352,
+      "word": "米",
+      "role": "哈基米",
+      "sample": "mi#G4",
+      "pitch": 66,
+      "source_pitch": 65.995,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true
+    },
+    {
+      "phrase": 6,
+      "start": 10.444,
+      "length": 0.1848,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 66,
+      "source_pitch": 66.072,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 6,
+      "start": 10.664,
+      "length": 0.21,
+      "word": "咚",
+      "role": "叮咚鸡",
+      "sample": "ddjdong",
+      "pitch": 66,
+      "source_pitch": 65.985,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true
+    },
+    {
+      "phrase": 7,
+      "start": 11.144,
+      "length": 0.2184,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "ha#D4",
+      "pitch": 64,
+      "source_pitch": 63.549,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 7,
+      "start": 11.404,
+      "length": 0.2268,
+      "word": "基",
+      "role": "哈基米",
+      "sample": "ji#G4",
+      "pitch": 64,
+      "source_pitch": 63.995,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 7,
+      "start": 11.674,
+      "length": 0.2016,
+      "word": "米",
+      "role": "哈基米",
+      "sample": "mi",
+      "pitch": 63,
+      "source_pitch": 63.4,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 7,
+      "start": 11.914,
+      "length": 0.2016,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "ha#D4",
+      "pitch": 63,
+      "source_pitch": 63.093,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 7,
+      "start": 12.154,
+      "length": 0.2268,
+      "word": "基",
+      "role": "哈基米",
+      "sample": "ji#G4",
+      "pitch": 64,
+      "source_pitch": 63.96,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 7,
+      "start": 12.424,
+      "length": 0.3612,
+      "word": "米",
+      "role": "哈基米",
+      "sample": "miC4(2)",
+      "pitch": 63,
+      "source_pitch": 63.433,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true,
+      "curve": [
+        [
+          0.0,
+          -1.047
+        ],
+        [
+          0.091,
+          -1.048
+        ],
+        [
+          0.182,
+          -1.067
+        ],
+        [
+          0.273,
+          -0.979
+        ],
+        [
+          0.364,
+          -0.285
+        ],
+        [
+          0.455,
+          0.319
+        ],
+        [
+          0.545,
+          0.331
+        ],
+        [
+          0.636,
+          0.0
+        ],
+        [
+          0.727,
+          0.322
+        ],
+        [
+          0.818,
+          0.594
+        ],
+        [
+          0.909,
+          0.405
+        ],
+        [
+          1.0,
+          -0.284
+        ]
+      ]
+    },
+    {
+      "phrase": 8,
+      "start": 12.944,
+      "length": 0.1008,
+      "word": "大",
+      "role": "大狗",
+      "sample": "ddjda",
+      "pitch": 54,
+      "source_pitch": 66.025,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 8,
+      "start": 13.194,
+      "length": 0.531,
+      "word": "狗",
+      "role": "大狗",
+      "sample": "ddjgou",
+      "pitch": 54,
+      "source_pitch": 66.033,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true,
+      "curve": [
+        [
+          0.0,
+          -0.547
+        ],
+        [
+          0.091,
+          -1.028
+        ],
+        [
+          0.182,
+          -1.195
+        ],
+        [
+          0.273,
+          -0.816
+        ],
+        [
+          0.364,
+          0.119
+        ],
+        [
+          0.455,
+          0.321
+        ],
+        [
+          0.545,
+          0.0
+        ],
+        [
+          0.636,
+          -0.32
+        ],
+        [
+          0.727,
+          -0.708
+        ],
+        [
+          0.818,
+          -0.737
+        ],
+        [
+          0.909,
+          -1.246
+        ],
+        [
+          1.0,
+          -0.365
+        ]
+      ]
+    },
+    {
+      "phrase": 9,
+      "start": 14.454,
+      "length": 0.461,
+      "word": "大",
+      "role": "大狗",
+      "sample": "ddjda",
+      "pitch": 59,
+      "source_pitch": 58.509,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false,
+      "curve": [
+        [
+          0.0,
+          -0.865
+        ],
+        [
+          0.091,
+          -0.906
+        ],
+        [
+          0.182,
+          -0.983
+        ],
+        [
+          0.273,
+          -0.893
+        ],
+        [
+          0.364,
+          -0.645
+        ],
+        [
+          0.455,
+          0.0
+        ],
+        [
+          0.545,
+          0.36
+        ],
+        [
+          0.636,
+          0.384
+        ],
+        [
+          0.727,
+          0.007
+        ],
+        [
+          0.818,
+          -0.53
+        ],
+        [
+          0.909,
+          -0.242
+        ],
+        [
+          1.0,
+          -0.31
+        ]
+      ]
+    },
+    {
+      "phrase": 9,
+      "start": 14.984,
+      "length": 0.1932,
+      "word": "狗",
+      "role": "大狗",
+      "sample": "ddjgou",
+      "pitch": 58,
+      "source_pitch": 58.058,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 9,
+      "start": 15.214,
+      "length": 0.1764,
+      "word": "大",
+      "role": "大狗",
+      "sample": "ddjda",
+      "pitch": 61,
+      "source_pitch": 61.05,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 9,
+      "start": 15.424,
+      "length": 0.2352,
+      "word": "狗",
+      "role": "大狗",
+      "sample": "ddjgou",
+      "pitch": 58,
+      "source_pitch": 58.076,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 9,
+      "start": 15.704,
+      "length": 0.2016,
+      "word": "带",
+      "role": "大狗",
+      "sample": "ddjdai",
+      "pitch": 59,
+      "source_pitch": 46.8,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 9,
+      "start": 15.944,
+      "length": 0.2268,
+      "word": "段",
+      "role": "大狗",
+      "sample": "ddjduan",
+      "pitch": 58,
+      "source_pitch": 58.062,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 9,
+      "start": 16.214,
+      "length": 0.2184,
+      "word": "一",
+      "role": "大狗",
+      "sample": "ddjyi",
+      "pitch": 54,
+      "source_pitch": 53.94,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true
+    },
+    {
+      "phrase": 10,
+      "start": 16.684,
+      "length": 0.2772,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "haB4",
+      "pitch": 71,
+      "source_pitch": 71.03,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false,
+      "curve": [
+        [
+          0.0,
+          -0.597
+        ],
+        [
+          0.091,
+          -0.665
+        ],
+        [
+          0.182,
+          -0.717
+        ],
+        [
+          0.273,
+          -0.328
+        ],
+        [
+          0.364,
+          -0.082
+        ],
+        [
+          0.455,
+          0.0
+        ],
+        [
+          0.545,
+          0.335
+        ],
+        [
+          0.636,
+          0.94
+        ],
+        [
+          0.727,
+          0.389
+        ],
+        [
+          0.818,
+          0.209
+        ],
+        [
+          0.909,
+          0.026
+        ],
+        [
+          1.0,
+          -0.031
+        ]
+      ]
+    },
+    {
+      "phrase": 10,
+      "start": 17.014,
+      "length": 0.168,
+      "word": "基",
+      "role": "哈基米",
+      "sample": "ji",
+      "pitch": 70,
+      "source_pitch": 70.046,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 10,
+      "start": 17.214,
+      "length": 0.2184,
+      "word": "米",
+      "role": "哈基米",
+      "sample": "mi#G4",
+      "pitch": 66,
+      "source_pitch": 65.896,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true
+    },
+    {
+      "phrase": 11,
+      "start": 17.714,
+      "length": 0.2436,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 71,
+      "source_pitch": 70.958,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 11,
+      "start": 18.004,
+      "length": 0.1848,
+      "word": "咚",
+      "role": "叮咚鸡",
+      "sample": "ddjdong",
+      "pitch": 70,
+      "source_pitch": 70.112,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 11,
+      "start": 18.224,
+      "length": 0.441,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 66,
+      "source_pitch": 65.997,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 11,
+      "start": 18.734,
+      "length": 0.1764,
+      "word": "咚",
+      "role": "叮咚鸡",
+      "sample": "ddjdong",
+      "pitch": 66,
+      "source_pitch": 66.021,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true
+    },
+    {
+      "phrase": 12,
+      "start": 19.214,
+      "length": 0.21,
+      "word": "大",
+      "role": "大狗",
+      "sample": "ddjda",
+      "pitch": 52,
+      "source_pitch": 63.63,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 12,
+      "start": 19.464,
+      "length": 0.2352,
+      "word": "狗",
+      "role": "大狗",
+      "sample": "ddjgou",
+      "pitch": 52,
+      "source_pitch": 63.993,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 12,
+      "start": 19.744,
+      "length": 0.1932,
+      "word": "叫",
+      "role": "大狗",
+      "sample": "ddjjiao",
+      "pitch": 51,
+      "source_pitch": 63.462,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 12,
+      "start": 19.974,
+      "length": 0.21,
+      "word": "大",
+      "role": "大狗",
+      "sample": "ddjda",
+      "pitch": 51,
+      "source_pitch": 63.072,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 12,
+      "start": 20.224,
+      "length": 0.252,
+      "word": "狗",
+      "role": "大狗",
+      "sample": "ddjgou",
+      "pitch": 52,
+      "source_pitch": 63.927,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false,
+      "curve": [
+        [
+          0.0,
+          0.217
+        ],
+        [
+          0.091,
+          0.155
+        ],
+        [
+          0.182,
+          0.16
+        ],
+        [
+          0.273,
+          0.068
+        ],
+        [
+          0.364,
+          -0.036
+        ],
+        [
+          0.455,
+          -0.097
+        ],
+        [
+          0.545,
+          0.0
+        ],
+        [
+          0.636,
+          0.096
+        ],
+        [
+          0.727,
+          0.189
+        ],
+        [
+          0.818,
+          0.543
+        ],
+        [
+          0.909,
+          0.848
+        ],
+        [
+          1.0,
+          0.913
+        ]
+      ]
+    },
+    {
+      "phrase": 12,
+      "start": 20.524,
+      "length": 0.294,
+      "word": "叫",
+      "role": "大狗",
+      "sample": "ddjjiao",
+      "pitch": 52,
+      "source_pitch": 63.628,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true,
+      "curve": [
+        [
+          0.0,
+          -1.35
+        ],
+        [
+          0.091,
+          -1.349
+        ],
+        [
+          0.182,
+          -1.321
+        ],
+        [
+          0.273,
+          -1.061
+        ],
+        [
+          0.364,
+          -0.231
+        ],
+        [
+          0.455,
+          0.661
+        ],
+        [
+          0.545,
+          0.629
+        ],
+        [
+          0.636,
+          0.0
+        ],
+        [
+          0.727,
+          -0.112
+        ],
+        [
+          0.818,
+          0.029
+        ],
+        [
+          0.909,
+          0.237
+        ],
+        [
+          1.0,
+          0.356
+        ]
+      ]
+    },
+    {
+      "phrase": 13,
+      "start": 20.984,
+      "length": 0.2352,
+      "word": "曼",
+      "role": "哈基米",
+      "sample": "manE4",
+      "pitch": 66,
+      "source_pitch": 66.016,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 13,
+      "start": 21.264,
+      "length": 0.511,
+      "word": "波",
+      "role": "哈基米",
+      "sample": "bo",
+      "pitch": 66,
+      "source_pitch": 66.017,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true
+    },
+    {
+      "phrase": 14,
+      "start": 22.524,
+      "length": 0.2016,
+      "word": "大",
+      "role": "大狗",
+      "sample": "ddjda",
+      "pitch": 58,
+      "source_pitch": 58.305,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 14,
+      "start": 22.764,
+      "length": 0.1932,
+      "word": "狗",
+      "role": "大狗",
+      "sample": "ddjgou",
+      "pitch": 59,
+      "source_pitch": 46.622,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 14,
+      "start": 23.034,
+      "length": 0.2016,
+      "word": "带",
+      "role": "大狗",
+      "sample": "ddjdai",
+      "pitch": 58,
+      "source_pitch": 58.056,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 14,
+      "start": 23.274,
+      "length": 0.1932,
+      "word": "段",
+      "role": "大狗",
+      "sample": "ddjduan",
+      "pitch": 54,
+      "source_pitch": 53.963,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 14,
+      "start": 23.504,
+      "length": 0.2268,
+      "word": "一",
+      "role": "大狗",
+      "sample": "ddjyi",
+      "pitch": 58,
+      "source_pitch": 58.465,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true
+    },
+    {
+      "phrase": 15,
+      "start": 23.774,
+      "length": 0.1932,
+      "word": "大",
+      "role": "大狗",
+      "sample": "ddjda",
+      "pitch": 59,
+      "source_pitch": 46.945,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 15,
+      "start": 24.004,
+      "length": 0.2268,
+      "word": "狗",
+      "role": "大狗",
+      "sample": "ddjgou",
+      "pitch": 58,
+      "source_pitch": 45.988,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 15,
+      "start": 24.274,
+      "length": 0.2184,
+      "word": "叫",
+      "role": "大狗",
+      "sample": "ddjjiao",
+      "pitch": 54,
+      "source_pitch": 53.994,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true
+    },
+    {
+      "phrase": 16,
+      "start": 24.744,
+      "length": 0.168,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "haB4",
+      "pitch": 71,
+      "source_pitch": 59.005,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 16,
+      "start": 24.996,
+      "length": 0.1865,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "haB4",
+      "pitch": 71,
+      "source_pitch": 59.053,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 16,
+      "start": 25.254,
+      "length": 0.1512,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "haB4",
+      "pitch": 71,
+      "source_pitch": 59.053,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 16,
+      "start": 25.504,
+      "length": 0.2268,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "haB4",
+      "pitch": 71,
+      "source_pitch": 58.951,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 16,
+      "start": 25.774,
+      "length": 0.1932,
+      "word": "基",
+      "role": "哈基米",
+      "sample": "ji3",
+      "pitch": 71,
+      "source_pitch": 59.01,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 16,
+      "start": 26.004,
+      "length": 0.2184,
+      "word": "米",
+      "role": "哈基米",
+      "sample": "mi#G4",
+      "pitch": 71,
+      "source_pitch": 59.108,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 16,
+      "start": 26.264,
+      "length": 0.1512,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "haB4",
+      "pitch": 71,
+      "source_pitch": 59.059,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 16,
+      "start": 26.514,
+      "length": 0.1596,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "haB4",
+      "pitch": 71,
+      "source_pitch": 59.003,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 16,
+      "start": 26.764,
+      "length": 0.1344,
+      "word": "哈",
+      "role": "哈基米",
+      "sample": "haB4",
+      "pitch": 71,
+      "source_pitch": 59.037,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 16,
+      "start": 27.016,
+      "length": 0.1949,
+      "word": "基",
+      "role": "哈基米",
+      "sample": "ji3",
+      "pitch": 71,
+      "source_pitch": 58.932,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 16,
+      "start": 27.284,
+      "length": 0.2436,
+      "word": "米",
+      "role": "哈基米",
+      "sample": "mi#G4",
+      "pitch": 71,
+      "source_pitch": 58.932,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true,
+      "curve": [
+        [
+          0.0,
+          0.126
+        ],
+        [
+          0.091,
+          0.126
+        ],
+        [
+          0.182,
+          0.126
+        ],
+        [
+          0.273,
+          0.125
+        ],
+        [
+          0.364,
+          0.1
+        ],
+        [
+          0.455,
+          0.0
+        ],
+        [
+          0.545,
+          -0.076
+        ],
+        [
+          0.636,
+          -0.187
+        ],
+        [
+          0.727,
+          -0.438
+        ],
+        [
+          0.818,
+          -0.784
+        ],
+        [
+          0.909,
+          -1.377
+        ],
+        [
+          1.0,
+          -1.502
+        ]
+      ]
+    },
+    {
+      "phrase": 17,
+      "start": 27.894,
+      "length": 0.3528,
+      "word": "曼",
+      "role": "哈基米",
+      "sample": "manA4",
+      "pitch": 68,
+      "source_pitch": 55.98,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false,
+      "curve": [
+        [
+          0.0,
+          -1.204
+        ],
+        [
+          0.091,
+          -1.135
+        ],
+        [
+          0.182,
+          -0.412
+        ],
+        [
+          0.273,
+          0.0
+        ],
+        [
+          0.364,
+          -0.011
+        ],
+        [
+          0.455,
+          -0.125
+        ],
+        [
+          0.545,
+          0.404
+        ],
+        [
+          0.636,
+          0.279
+        ],
+        [
+          0.727,
+          -0.002
+        ],
+        [
+          0.818,
+          -0.241
+        ],
+        [
+          0.909,
+          -0.248
+        ],
+        [
+          1.0,
+          -0.036
+        ]
+      ]
+    },
+    {
+      "phrase": 17,
+      "start": 28.314,
+      "length": 0.2184,
+      "word": "波",
+      "role": "哈基米",
+      "sample": "bo",
+      "pitch": 68,
+      "source_pitch": 55.881,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true
+    },
+    {
+      "phrase": 18,
+      "start": 28.784,
+      "length": 0.1512,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 71,
+      "source_pitch": 59.031,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 18,
+      "start": 29.034,
+      "length": 0.2184,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 71,
+      "source_pitch": 58.99,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 18,
+      "start": 29.294,
+      "length": 0.1512,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 71,
+      "source_pitch": 59.055,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 18,
+      "start": 29.534,
+      "length": 0.2268,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 71,
+      "source_pitch": 59.017,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 18,
+      "start": 29.804,
+      "length": 0.126,
+      "word": "咚",
+      "role": "叮咚鸡",
+      "sample": "ddjdong",
+      "pitch": 71,
+      "source_pitch": 59.01,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 18,
+      "start": 30.034,
+      "length": 0.2184,
+      "word": "鸡",
+      "role": "叮咚鸡",
+      "sample": "ddjji",
+      "pitch": 71,
+      "source_pitch": 59.126,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 18,
+      "start": 30.294,
+      "length": 0.2184,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 71,
+      "source_pitch": 59.049,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 18,
+      "start": 30.554,
+      "length": 0.21,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 71,
+      "source_pitch": 59.004,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 18,
+      "start": 30.804,
+      "length": 0.21,
+      "word": "叮",
+      "role": "叮咚鸡",
+      "sample": "ddjding",
+      "pitch": 71,
+      "source_pitch": 59.059,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 18,
+      "start": 31.054,
+      "length": 0.2184,
+      "word": "咚",
+      "role": "叮咚鸡",
+      "sample": "ddjdong",
+      "pitch": 71,
+      "source_pitch": 59.059,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": false
+    },
+    {
+      "phrase": 18,
+      "start": 31.314,
+      "length": 0.3192,
+      "word": "鸡",
+      "role": "叮咚鸡",
+      "sample": "ddjji2",
+      "pitch": 71,
+      "source_pitch": 58.99,
+      "gain": 1.0,
+      "tone": 0.0,
+      "tail": true,
+      "curve": [
+        [
+          0.0,
+          -0.932
+        ],
+        [
+          0.091,
+          -0.471
+        ],
+        [
+          0.182,
+          -0.101
+        ],
+        [
+          0.273,
+          0.044
+        ],
+        [
+          0.364,
+          0.124
+        ],
+        [
+          0.455,
+          0.0
+        ],
+        [
+          0.545,
+          -0.247
+        ],
+        [
+          0.636,
+          -0.721
+        ],
+        [
+          0.727,
+          -1.453
+        ],
+        [
+          0.818,
+          -1.502
+        ],
+        [
+          0.909,
+          -1.502
+        ],
+        [
+          1.0,
+          -1.502
+        ]
+      ]
+    }
+  ],
+  "source": {
+    "file": "1.wav",
+    "start": 48.932,
+    "end": 81.513,
+    "language": "en"
+  },
+  "mp3_gain_db": -0.4
+}

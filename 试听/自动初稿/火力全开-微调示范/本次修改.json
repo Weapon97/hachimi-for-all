@@ -1,0 +1,81 @@
+[
+  {
+    "index": 1,
+    "was": "曼",
+    "set": {
+      "length": 0.3236
+    }
+  },
+  {
+    "index": 2,
+    "was": "波",
+    "set": {
+      "start": 0.714,
+      "length": 0.2256,
+      "sample": "bo#F4",
+      "tone": -0.8
+    }
+  },
+  {
+    "index": 3,
+    "was": "曼",
+    "set": {
+      "length": 0.3572
+    }
+  },
+  {
+    "index": 4,
+    "was": "波",
+    "set": {
+      "start": 1.384,
+      "length": 0.2172,
+      "sample": "bo#F4",
+      "tone": -0.8
+    }
+  },
+  {
+    "index": 26,
+    "was": "哈",
+    "set": {
+      "word": "大",
+      "role": "大狗",
+      "pitch": 50
+    }
+  },
+  {
+    "index": 27,
+    "was": "基",
+    "set": {
+      "word": "狗",
+      "role": "大狗",
+      "pitch": 53
+    }
+  },
+  {
+    "index": 28,
+    "was": "米",
+    "set": {
+      "word": "带",
+      "role": "大狗",
+      "pitch": 55
+    }
+  },
+  {
+    "index": 29,
+    "was": "曼",
+    "set": {
+      "word": "段",
+      "role": "大狗",
+      "pitch": 53
+    }
+  },
+  {
+    "index": 30,
+    "was": "波",
+    "set": {
+      "word": "一",
+      "role": "大狗",
+      "pitch": 57
+    }
+  }
+]
